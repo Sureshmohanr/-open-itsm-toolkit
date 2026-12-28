@@ -11,3 +11,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -v
+      - name: ServiceOps Studio tests
+        working-directory: apps/service-ops-studio
+        run: |
+          python -m unittest -v
+          python -m py_compile app.py engine.py test_studio.py
+          node --check web/app.js

@@ -32,3 +32,7 @@ See CONTRIBUTING.md and SECURITY.md. No internal customer data, employer IP, cre
 ## AI assistant skill
 
 The [ITSM Governance skill](skills/itsm-governance/SKILL.md) provides independent ITIL 4-aligned guidance across all 34 practices, with operational playbooks and assurance/metrics references. Copy the `skills/itsm-governance` folder into your assistant's supported skills directory or open the SKILL.md and follow the reference links. It is educational guidance, not an official ITIL practice guide or an approval authority.
+
+## ServiceOps Studio
+
+Explore the [independent local service operations workbench](apps/service-ops-studio/README.md): 25 typed operational record modules, change assurance and freeze checks, linked impact paths, calendar, audit history, and 12 read-only advisers with optional local-model explanations. Experimental single-user demonstration with synthetic data only.
