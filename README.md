@@ -1,38 +1,62 @@
+![ServiceOps Studio — evidence-driven service operations](apps/service-ops-studio/docs/images/serviceops-banner.jpg)
+
 # Open ITSM Toolkit
 
-Independent, dependency-free Python utilities for learning and experimenting with IT service management metrics. This is an early prototype, not a policy engine or production approval system.
+**Independent tools for evidence-driven IT service operations, governance and responsible AI.**
 
-## Quick start
-Use Python 3.10 or newer. Clone the repository, change into its directory and run:
+This repository is maintained by Suresh Mohan. It combines a local service operations workbench, reusable Python metric utilities and an ITSM governance skill so practitioners and developers can explore service management without subscriptions or proprietary data.
+
+[![Tests](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/workflows/test.yml/badge.svg)](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/workflows/test.yml)
+
+## Explore the projects
+
+| Project | What to expect | Start here |
+| --- | --- | --- |
+| **ServiceOps Studio** | Local workspace with 25 typed registers, change readiness and freeze checks, dependency impact, calendar, exception dashboard, 12 deterministic advisers and optional local AI. | [Quick start and visual guide](apps/service-ops-studio/README.md) |
+| **ITSM Toolkit** | Dependency-free Python utilities for incident priority, change-risk examples, elapsed SLA checks and change success rates. | [Python usage](#python-metric-utilities) |
+| **ITSM Governance skill** | Independent ITIL 4-aligned operational guidance across all 34 practices, with playbooks, metrics and assurance references. | [Skill instructions](skills/itsm-governance/SKILL.md) |
+
+> **Status:** Working early-stage learning and experimentation project. Synthetic data only. Not a production platform, certified ITIL product or approval authority.
+
+## Try ServiceOps Studio
+
+```bash
+git clone https://github.com/Sureshmohanr/-open-itsm-toolkit.git open-itsm-toolkit
+cd open-itsm-toolkit/apps/service-ops-studio
+python app.py --seed
+```
+
+Open http://127.0.0.1:8765 on the same computer. Python 3.10+; no API key, cloud service or third-party runtime libraries required.
+
+![Change assurance workflow](apps/service-ops-studio/docs/images/change-assurance.png)
+
+[Explore Studio's architecture, features and walkthrough](apps/service-ops-studio/README.md) · [Roadmap](apps/service-ops-studio/ROADMAP.md) · [Validation](apps/service-ops-studio/TEST_REPORT.md)
+
+## Python metric utilities
+
+From the repository root, use Python 3.10+.
 
 ```python
 from itsm_toolkit import incident_priority, change_risk, sla_met, change_success_rate
-print(incident_priority(3, 3))  # P1
-print(change_risk(2, 2, 3))      # medium
-print(sla_met(45, 60))          # True
-print(change_success_rate(8, 10)) # 80.0
+
+print(incident_priority(3, 3))           # P1
+print(change_risk(2, 2, 3))             # medium
+print(sla_met(45, 60))                   # True
+print(change_success_rate(8, 10))        # 80.0
 ```
 
-Run tests from the repository root:
-```sh
+Impact, urgency and risk inputs use 1=low, 2=medium, 3=high. Incident priority combines scores 2–3 P4, 4 P3, 5 P2, 6 P1. Change risk is illustrative, with equally weighted factors (3–4 low, 5–7 medium, 8–9 high; reversibility risk 3 is hardest to reverse). SLA measures elapsed minutes, not business calendars or contractual exclusions. Change success rate is successful completed changes / all completed changes × 100; zero denominator returns None. Validate any rule against your own authorized processes before use.
+
+## Quality and participation
+
+```bash
 python -m unittest discover -s tests -v
+cd apps/service-ops-studio
+python -m unittest -v
 ```
 
-## Definitions and limitations
-- Impact, urgency and risk inputs use 1=low, 2=medium, 3=high.
-- Incident priority maps combined scores 2–3 to P4, 4 to P3, 5 to P2, 6 to P1.
-- Illustrative change risk: 3–4 low, 5–7 medium, 8–9 high. Each factor is weighted equally; reversibility risk 3 means hardest to reverse.
-- SLA measures elapsed minutes, not business calendars, exclusions or contractual rules.
-- Change success rate is successful completed changes / all completed changes × 100; zero denominator returns None.
-- All examples are fictional. Organisations must validate and adapt any rules before operational use.
+- [Contribution guide](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)
+- [Issues and feature proposals](https://github.com/Sureshmohanr/-open-itsm-toolkit/issues) · [Project roadmap](ROADMAP.md)
+- [MIT license](LICENSE) · [Maintainer profile](https://github.com/Sureshmohanr)
 
-## Contributing
-See CONTRIBUTING.md and SECURITY.md. No internal customer data, employer IP, credentials or proprietary documentation may be included.
-
-## AI assistant skill
-
-The [ITSM Governance skill](skills/itsm-governance/SKILL.md) provides independent ITIL 4-aligned guidance across all 34 practices, with operational playbooks and assurance/metrics references. Copy the `skills/itsm-governance` folder into your assistant's supported skills directory or open the SKILL.md and follow the reference links. It is educational guidance, not an official ITIL practice guide or an approval authority.
-
-## ServiceOps Studio
-
-Explore the [independent local service operations workbench](apps/service-ops-studio/README.md): 25 typed operational record modules, change assurance and freeze checks, linked impact paths, calendar, audit history, and 12 read-only advisers with optional local-model explanations. Experimental single-user demonstration with synthetic data only.
+Use fictional examples and reproducible test cases. Do not contribute employer-owned code, confidential operational information, credentials or proprietary documents.

@@ -56,10 +56,10 @@ class EngineTests(unittest.TestCase):
         start=E.now()+timedelta(days=3); end=start+timedelta(hours=2)
         fields={x:"Demo reference" for x in E.CONTROLS}; fields["Recovery deadline"]=E.iso(end+timedelta(hours=1))
         r=self.make("change",owner="Demo",fields=fields,start=E.iso(start),end=E.iso(end),**kwargs)
-        E.link(self.db,r["id"],ci,"affects");return r
+        E.link(self.db,r["id"],ci,"affects");return E.get(self.db,r["id"])
     def test_complete_change(self):
         ci=self.make("ci"); r=self.complete(ci["id"]); rep=E.change_report(self.db,r["id"]);self.assertTrue(rep["ready"]);self.assertEqual(rep["coverage"],100)
-        r=E.transition(self.db,r["id"],"review",1,"reason");E.transition(self.db,r["id"],"approved",2,"reason")
+        r=E.transition(self.db,r["id"],"review",r["version"],"reason");E.transition(self.db,r["id"],"approved",r["version"],"reason")
     def test_conflict_blocks(self):
         ci=self.make("ci"); a=self.complete(ci["id"]);b=self.complete(ci["id"])
         self.assertEqual(E.change_report(self.db,a["id"])["conflicts"][0]["id"],b["id"])
@@ -95,6 +95,71 @@ class EngineTests(unittest.TestCase):
     def test_missing_query(self):
         self.make("knowledge",title="Demo")
         self.assertEqual(E.assistant(self.db,"knowledge","unmatched")["sources"],[])
+    def test_malformed_ids(self):
+        for v in (True,False,1.0,"1",0,-1,2**63,[],{}):
+            with self.subTest(v=v), self.assertRaises(ValueError): E.get(self.db,v)
+    def test_malformed_dates(self):
+        for v in (False,0,[],{}, "0001-01-01T00:00:00+23:00"):
+            with self.subTest(v=v), self.assertRaises(ValueError): self.make(due=v)
+    def test_unicode_rejected(self):
+        for v in ("bad\ud800","bad\x00"):
+            with self.assertRaises(ValueError): self.make(title=v)
+    def test_link_updates_both_versions_and_remove(self):
+        a=self.make(); b=self.make()
+        E.link(self.db,a["id"],b["id"],"related_to")
+        self.assertEqual(E.get(self.db,a["id"])["version"],2)
+        self.assertEqual(E.get(self.db,b["id"])["version"],2)
+        with self.assertRaises(ValueError): E.save(self.db,a,a["id"])
+        E.unlink(self.db,a["id"],b["id"],"related_to")
+        self.assertEqual(E.links(self.db),[])
+        self.assertEqual(E.get(self.db,a["id"])["version"],3)
+        with self.assertRaises(ValueError): E.unlink(self.db,a["id"],b["id"],"related_to")
+    def test_approved_freeze_link_guard(self):
+        a=self.make("ci"); b=self.make("ci")
+        f=self.make("freeze",owner="Demo",start="2027-01-01T10:00:00Z",end="2027-01-01T11:00:00Z",fields={"Reason":"Demo"})
+        E.link(self.db,f["id"],a["id"],"affects")
+        f=E.get(self.db,f["id"]);f=E.transition(self.db,f["id"],"review",f["version"],"review");f=E.transition(self.db,f["id"],"approved",f["version"],"approve")
+        with self.assertRaises(ValueError): E.link(self.db,f["id"],b["id"],"affects")
+        with self.assertRaises(ValueError): E.unlink(self.db,f["id"],a["id"],"affects")
+        f=E.transition(self.db,f["id"],"review",f["version"],"reassess")
+        E.unlink(self.db,f["id"],a["id"],"affects")
+        self.assertEqual(E.links(self.db),[])
+    def test_non_asset_not_change_scope(self):
+        r=self.complete(self.make("incident")["id"])
+        rep=E.change_report(self.db,r["id"])
+        self.assertFalse(rep["ready"]);self.assertEqual(rep["affected"],[])
+    def test_invalid_deadline_not_full_coverage(self):
+        r=self.complete(self.make("ci")["id"]);r["fields"]["Recovery deadline"]="invalid"
+        r=E.save(self.db,r,r["id"]);rep=E.change_report(self.db,r["id"])
+        self.assertEqual(rep["coverage"],90); self.assertFalse(rep["ready"])
+    def test_approved_change_rechecked_when_freeze_added(self):
+        r=self.complete(self.make("ci")["id"])
+        r=E.transition(self.db,r["id"],"review",r["version"],"review")
+        r=E.transition(self.db,r["id"],"approved",r["version"],"approve")
+        f=self.make("freeze",owner="Demo",fields={"Reason":"freeze"},start=r["start"],end=r["end"])
+        f=E.transition(self.db,f["id"],"review",f["version"],"review")
+        E.transition(self.db,f["id"],"approved",f["version"],"approve")
+        with self.assertRaises(ValueError): E.transition(self.db,r["id"],"in_progress",r["version"],"start")
+    def test_disjoint_scoped_freeze(self):
+        r=self.complete(self.make("ci")["id"])
+        f=self.make("freeze",owner="Demo",fields={"Reason":"freeze"},start=r["start"],end=r["end"])
+        E.link(self.db,f["id"],self.make("ci")["id"],"affects")
+        f=E.get(self.db,f["id"]);f=E.transition(self.db,f["id"],"review",f["version"],"review")
+        E.transition(self.db,f["id"],"approved",f["version"],"approve")
+        self.assertTrue(E.change_report(self.db,r["id"])["ready"])
+    def test_adviser_scopes_respected(self):
+        a=self.make(priority="P1");b=self.make(priority="P1")
+        for agent in ("sla","leadership"):
+            self.assertEqual(E.assistant(self.db,agent,record=a["id"])["sources"],[a["id"]])
+    def test_duplicate_group_all_sources(self):
+        ids=[self.make(title="same demo")["id"] for _ in range(15)]
+        report=E.assistant(self.db,"problem")
+        self.assertEqual(report["sources"],sorted(ids))
+    def test_closed_change_does_not_conflict(self):
+        ci=self.make("ci");a=self.complete(ci["id"])
+        for status in ("review","approved","in_progress","resolved","closed"):
+            a=E.transition(self.db,a["id"],status,a["version"],"demo")
+        b=self.complete(ci["id"]);self.assertTrue(E.change_report(self.db,b["id"])["ready"])
     def test_optional_local_adapter_mock(self):
         opener=Mock(); response=io.BytesIO(b'{"message":{"content":"Demo suggestion"}}'); opener.open.return_value=response
         self.assertEqual(app.explain_local("demo",{"findings":["test"]},opener),"Demo suggestion")
@@ -128,6 +193,30 @@ class HttpTests(unittest.TestCase):
     def test_model_disabled(self):self.assertEqual(self.post("/api/assistant",{"agent":"triage","model":True,"consent":True})[0],400)
     def test_invalid_json_structure(self):self.assertEqual(self.post("/api/record",[])[0],400)
     def test_body_limit(self):self.assertEqual(self.post("/api/record",{"description":"x"*70000})[0],400)
+    def test_boolean_string_float_id_rejected(self):
+        _,r,_=self.post("/api/record",{"kind":"incident","title":"Demo"})
+        for v in (True,str(r["id"]),float(r["id"]),-1):
+            self.assertEqual(self.post("/api/transition",{"id":v,"target":"review","version":1,"note":"test"})[0],400)
+        self.assertEqual(self.request("/api/state")[1]["records"][0]["status"],"open")
+    def test_surrogate_api_returns_400(self):
+        self.assertEqual(self.post("/api/record",{"kind":"incident","title":"bad\ud800"})[0],400)
+    def test_unhashable_kind_returns_400(self):
+        self.assertEqual(self.post("/api/record",{"kind":[],"title":"Demo"})[0],400)
+    def test_nested_route_rejected(self):
+        self.assertEqual(self.request("/api/change/a/1")[0],404)
+    def test_link_unlink_end_to_end(self):
+        a=self.post("/api/record",{"kind":"incident","title":"A"})[1]
+        b=self.post("/api/record",{"kind":"ci","title":"B"})[1]
+        link={"source":a["id"],"target":b["id"],"relation":"affects"}
+        self.assertEqual(self.post("/api/link",link)[0],200)
+        self.assertEqual(self.request("/api/impact/"+str(a["id"]))[1][0]["id"],b["id"])
+        self.assertEqual(self.post("/api/unlink",link)[0],200)
+        self.assertEqual(self.request("/api/impact/"+str(a["id"]))[1],[])
+    def test_static_resources(self):
+        for path in ("/","/app.js","/style.css"):
+            status,body,h=self.request(path);self.assertEqual(status,200);self.assertTrue(body)
+    def test_json_nonfinite_rejected(self):
+        self.assertEqual(self.post("/api/record",{"kind":"incident","title":"demo","due":float("nan")})[0],400)
     def test_no_audit_mutation_on_adviser(self):
         self.post("/api/record",{"kind":"incident","title":"Demo"});before=len(self.request("/api/state")[1]["audit"]); self.post("/api/assistant",{"agent":"triage"});self.assertEqual(len(self.request("/api/state")[1]["audit"]),before)
 if __name__=="__main__": unittest.main(verbosity=2)

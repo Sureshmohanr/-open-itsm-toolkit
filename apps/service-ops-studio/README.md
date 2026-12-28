@@ -1,61 +1,154 @@
+![ServiceOps Studio — evidence-driven service operations](docs/images/serviceops-banner.jpg)
+
 # ServiceOps Studio
 
-**Independent, local-first service operations and assurance workbench**
+**Turn service records into actionable, evidence-backed operational decisions.**
 
-Version 0.1.0 · Maintainer: Suresh Mohan · Experimental, single-user demonstration.
+ServiceOps Studio is an independent, MIT-licensed, local-first IT service operations workbench. It connects incident, change, asset, configuration and service records; surfaces incomplete evidence and schedule conflicts; and provides read-only specialist advice. Designed for service managers, ITSM practitioners, operational governance teams and developers exploring responsible AI.
 
-ServiceOps Studio connects service operations records, evidence completeness, dependency impact, schedule conflicts and advisory findings in one workspace. It is newly authored and uses fictional examples. It is not a production ITSM platform or an ITIL-certified product.
+[Quick start](#quick-start) · [Try a real workflow](#try-a-real-workflow) · [Capabilities](#what-you-can-do-today) · [Architecture](#architecture) · [Roadmap](ROADMAP.md) · [Contribute](#contribute)
+
+**v0.1.1 · 25 record types · 12 deterministic advisers · Python standard library runtime · MIT**
+
+[![Repository tests](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/workflows/test.yml/badge.svg)](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/workflows/test.yml)
+
+> **Start here:** This is a working, single-user demonstration for fictional or synthetic data, not a production ITSM replacement. No sign-up, API key or cloud service is required. Optional local AI explanation is separate from the rule engine. No AI can approve or execute operational changes.
+
+## Why this project exists
+
+Good service governance requires more than creating tickets. A change may have incomplete recovery evidence, dependencies across services, overlapping work or an active freeze. An incident may not have a named owner or an overdue action may get lost in a queue.
+
+Studio brings the relevant records, checks and operational context into one local workspace. It is built to make decisions inspectable, rather than asking users to trust an opaque score or AI answer.
+
+| If you need to… | Studio helps you… |
+| --- | --- |
+| Review a change before implementation | Find declared evidence gaps, check planned windows and trace downstream impact. |
+| See what requires attention | Surface critical records, overdue work and blocked changes. |
+| Understand service dependencies | Follow directed asset, CI and service relationships. |
+| Prepare a service review | Retrieve record-backed findings and export advisory reports. |
+| Explore AI without a subscription | Use deterministic specialists offline; optionally enable a trusted local model. |
+| Learn or extend ITSM workflows | Use a small, inspectable codebase, synthetic data and automated tests. |
 
 ## Quick start
 
-Python 3.10+ recommended. No third-party runtime packages, API key, or internet connection required.
+**Requirements:** Python 3.10+ and a modern browser on the same computer. Git is needed only for cloning. The runtime uses the Python standard library; no pip install is required.
 
-```sh
+```bash
+git clone https://github.com/Sureshmohanr/-open-itsm-toolkit.git open-itsm-toolkit
+cd open-itsm-toolkit/apps/service-ops-studio
 python app.py --seed
 ```
 
-Open http://127.0.0.1:8765 in a modern browser **on the same computer**. Use `python app.py` without `--seed` for an empty first-run database. `--db path/to/demo.sqlite3` selects a different database. Stop with Ctrl+C. The persistent SQLite file is local; back it up while the server is stopped. Never publish database files.
+Open **http://127.0.0.1:8765**. To start an empty workspace on first run, omit `--seed`. Choose a separate database with `--db path/to/demo.sqlite3`. Stop the server with Ctrl+C.
 
-## Working workflows
+**Using a phone?** Browse the source and documentation from GitHub mobile. To run the application, use a computer with Python and a browser; it does not provide a hosted mobile service.
 
-- 25 typed record modules: incidents, requests, problems, changes, releases, deployments, assets, configuration items, service catalog, knowledge, events, security issues, risks, suppliers, contracts, licenses, budgets, continuity, improvements, projects, capacity/availability, service levels, access, tasks, and freezes.
-- Create, view, search, edit eligible records, record lifecycle transitions and rationale; optimistic version check on edits/transitions.
-- Change readiness: seven evidence inputs, named owner, valid planned window, at least one linked impact record, timezone-aware recovery deadline, optional class-specific evidence, overlapping affected scope and approved freezes. Approval and implementation transitions block on missing inputs/conflicts. This checks declared evidence, not actual artifacts or reviewer authority.
-- Directed dependency/impact exploration with paths and cycle protection; change calendar and auditable record linking.
-- Dashboard counts, overdue items, critical priorities and blocked changes; filtered JSON export.
-- Twelve read-only specialist advisers: triage, change, impact, SLA, problem, knowledge, asset, leadership, security, improvement, release, vendor. They use deterministic records/findings; keyword match, completeness checks, paths and exact-title counts are not trained prediction models.
-- Optional local model explanation, explicitly enabled per run. No writes or tool execution from model output.
-- 200 most recent operational audit events in UI and JSON export. SQLite history is not immutable or tamper-proof.
+## Try a real workflow
 
-## Demonstration walkthrough
+![Change assurance workflow: record evidence, link scope, check readiness, revise blockers or proceed to human review](docs/images/change-assurance.png)
 
-1. Seed the app and open Operations overview. Inspect a deliberately overdue incident.
-2. Open the two scheduled sample changes. Click Check readiness and observe missing evidence and overlapping impact. Open Trace impact to see connected downstream service.
-3. Create an approved freeze with owner, reason and a window; a matching change will be blocked. A freeze with no linked scope is global in this demonstration. For scoped freezes, link affected records before approval.
-4. Enter change readiness fields and recovery deadline (ISO date-time with timezone), move conflicting planned windows, attach an affected service or CI with an affects link, and record review rationale. Recheck until all blockers are cleared. Human reviewers still validate contents.
-5. In Advisers, choose Change readiness and conflicts, run the read-only check, export the findings. Other specialists use records, not external sources.
-6. Inspect Audit history.
+1. Start the seeded application and inspect the overdue synthetic incident on the overview.
+2. Open **Change calendar** and review two fictional changes with overlapping windows and common impact.
+3. Open a change and choose **Check readiness**. The report explains missing/invalid evidence, overlaps, freezes and an attention score.
+4. Add or remove a relationship while the change is open or in review. Use an `affects` link to an asset, configuration item or service; trace downstream impact. Enter required evidence and valid timestamps, then resolve the overlap.
+5. Move the change to review and apply the next transition with a rationale. Approval and implementation transitions recheck the rules. Review the contents and authorization independently.
+6. Run a specialist adviser and export its findings. Inspect the operational audit history.
 
-## Optional local AI
+The synthetic workspace intentionally contains incomplete data and conflicts. This is a teaching example, not an operational procedure or calibrated risk model.
 
-Install and start a trusted, locally hosted Ollama service separately, download an appropriate **local** model according to its license, then:
+## What you can do today
 
-```sh
+| Domain | Working record types |
+| --- | --- |
+| Service operations | Incident, service request, problem, event, operational task |
+| Governance and delivery | Change, change freeze, release, deployment |
+| Asset and configuration | Asset, configuration item, license |
+| Service performance | Service catalog, service level, capacity and availability |
+| Supplier and finance | Supplier, contract, budget |
+| Security and resilience | Security issue, risk, access request, continuity |
+| Improvement and knowledge | Improvement, knowledge, project |
+
+All 25 types share create, view, search, controlled edit, status transitions, relationship management, rationale and JSON export. They are foundational typed registers, not full implementations of every ITSM practice.
+
+### Change assurance and operational intelligence
+
+- Seven declared evidence inputs, a named owner, planned window, relevant affected scope and a timezone-aware recovery deadline.
+- Optional change class with additional emergency/expedited criteria.
+- Checks for overlapping non-terminal changes with shared affected assets, CIs or services; approved/in-progress freeze windows (unscoped freezes are global in this demo).
+- Directed dependency paths, cycle protection and transparent, uncalibrated attention factors.
+- Recheck before approval and implementation; protected change and freeze links require return to review.
+- Dashboard counts, priority and due-date exceptions, calendar, record-linked findings and recent audit history.
+
+These checks validate declared values, not evidence artifacts, operational impact completeness, role identity or organizational approval authority. They do not infer a change is safe.
+
+### Twelve specialist advisers
+
+Incident triage · Change assurance · Dependency impact · Service levels · Problem investigation · Knowledge retrieval · Asset/CI quality · Leadership briefing · Security review · Continual improvement · Release readiness · Supplier review.
+
+Advisers work with the current stored records and cite record IDs. They use deterministic keyword retrieval, rules and simple counts; they never execute changes. See [the adviser playbook](ADVISER_PLAYBOOK.md).
+
+### Optional local AI
+
+Install and run a trusted local Ollama instance separately, with a locally installed model whose license permits your use. Then:
+
+```bash
 python app.py --seed --local-model YOUR_INSTALLED_LOCAL_MODEL
 ```
 
-The local adapter sends only the generated findings report to a fixed localhost endpoint, after explicit checkbox consent. It disables proxy use and redirects; it is not a guarantee that an incorrectly configured local model service will never forward data. Verify local-only inference and network policy. Use fictional data. Model text is displayed as unverified advice, cannot approve or modify anything, and has no tools. Default is disabled; no model weights or external services are bundled. Adapter tested with a simulated response, not live inference. Documented reference: https://docs.ollama.com/api/chat.
+Explicitly opt in in the advisers view before sharing the generated findings with the configured loopback model. Ensure the model service cannot forward data to external providers. No weights or AI subscriptions are bundled; the adapter is mock-tested, not live-inference validated. See [security restrictions](SECURITY.md).
 
-## Tests
+## Architecture
 
-```sh
+![Local-first architecture: browser, loopback HTTP API, rules engine, SQLite, read-only findings and optional local model](docs/images/architecture.png)
+
+| Component | Implementation |
+| --- | --- |
+| Interface | Original HTML/CSS/JavaScript, responsive stylesheet |
+| API | Python loopback HTTP JSON endpoints |
+| Rules | Deterministic validation, state transitions, graph traversal and findings |
+| Storage | Single local SQLite database; operational audit history |
+| AI | Optional local model explanation with explicit opt-in, no model tools |
+| Development | Python unittest, Node syntax check, optional real Chromium smoke test |
+
+The browser does not load a CDN, remote UI libraries or model weights. Data is stored locally in plaintext. The server is intentionally single-user and loopback-only. See [SECURITY.md](SECURITY.md) before running.
+
+## Project maturity and roadmap
+
+| Available now | In development / planned |
+| --- | --- |
+| Typed registers and controlled transitions | Full service desk, request catalog, routing, SLA calendars |
+| Linked scope and calendar checks | Inventory discovery, reconciliation, integrations, versioned API |
+| Rule-based advisers | Evaluated retrieval, permission-aware tools, approval queue, MCP |
+| Local SQLite demonstration | Multi-user identity, RBAC, SSO, tenant isolation, hardened deployment |
+| Due date flags and counts | Measured operational KPIs, analytics and validated risk models |
+
+The [2027 roadmap](ROADMAP.md) defines acceptance criteria and proposed business-value metrics. We welcome specific use cases and reproducible issues instead of promising unmeasured savings.
+
+## Development and verification
+
+```bash
 python -m unittest -v
+python -m py_compile app.py engine.py test_studio.py browser_smoke.py
 node --check web/app.js
-python -m py_compile app.py engine.py test_studio.py
 ```
 
-Node is optional and used only for syntax checking. See TEST_REPORT.md for confirmed checks and remaining UAT. See ROADMAP.md for capability and acceptance gates, and SECURITY.md for deployment restrictions. The companion independent ITSM governance skill is in the parent project's `skills/itsm-governance` directory.
+Optional browser acceptance test for contributors (requires Playwright and its Chromium download):
 
-## Architecture and ownership
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python browser_smoke.py
+```
 
-Browser HTML/CSS/JavaScript → loopback HTTP JSON API → Python rules engine → SQLite. Optional local model receives read-only findings. Source is independently written for this project under the parent project's MIT license, included in standalone bundles. No third-party product code, artwork, branding, screenshots, confidential information, or employer-owned materials are included. No claims of certification, compatibility, or superiority over another product are made.
+See [test report](TEST_REPORT.md), [local test output](TEST_RESULTS.txt) and [GitHub Actions](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions). Runtime dependencies remain standard-library only.
+
+## Contribute
+
+New contributors are welcome. Start with [contributor guidance](https://github.com/Sureshmohanr/-open-itsm-toolkit/blob/main/CONTRIBUTING.md) or a small test, documentation or issue reproduction. To propose a feature, describe the operational problem, expected behavior, synthetic example and acceptance tests. See [the capability roadmap](ROADMAP.md) for prioritized work.
+
+- [Report a bug or suggest a feature](https://github.com/Sureshmohanr/-open-itsm-toolkit/issues)
+- [Code of conduct](https://github.com/Sureshmohanr/-open-itsm-toolkit/blob/main/CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md). Report sensitive vulnerabilities privately.
+- [Companion ITSM governance skill](https://github.com/Sureshmohanr/-open-itsm-toolkit/blob/main/skills/itsm-governance/SKILL.md)
+
+Maintained by **[Suresh Mohan](https://github.com/Sureshmohanr)**. Source and independently authored images are included under the [MIT license](LICENSE). No third-party product code, proprietary material, employer-owned information or confidential customer data. This repository is not an official ITIL publication or certified product.

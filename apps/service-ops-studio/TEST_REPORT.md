@@ -1,13 +1,17 @@
-# Validation report — 28 December 2026
+# Validation report — v0.1.1 · 28 December 2026
 
-Environment: Python 3.12.16 and Node 24.24.0. All 37 local unittest cases passed. Python byte-compilation and JavaScript syntax check passed. See TEST_RESULTS.txt for exact run. Coverage includes all 25 typed modules, 12 deterministic advisers, lifecycle, stale versions, protected edits, duplicate/self links, graph cycles, readiness, class evidence, overlapping changes, approved freeze blocking, SQL injection input, overdue counts, seed behavior, read-only advisers, mocked local model, API state and creation, request token, host/origin validation, path whitelist, security headers, request bounds and disabled model. These tests are not an independent penetration test or code-coverage measurement.
+## Local pre-publication checks
 
-## Pending browser UAT
+56 Python unittest cases pass (37 prior tests, 19 additional regression cases). See TEST_RESULTS.txt. Python compile and Node JavaScript syntax checks pass.
 
-Attempted to launch Chromium through Playwright, but the installed launcher points to a missing browser executable. No real browser screenshots, visual acceptance or mobile interaction tests completed here. Optional reproducible steps:
-- Open the local seeded app in desktop browser. Verify overview, all modules, create/edit, search/filter, transitions, link direction, adviser export, audit export, calendar.
-- At 390px viewport check nav horizontal scroll, no page overflow, keyboard access, form labels, focus, dialogs, readable tables.
-- Create two overlapping changes against the same CI; verify blocking, then move one window and check. Approve a freeze and verify it blocks affected change.
-- Try HTML/script-like input and confirm it renders as text. Use browser developer tools to verify no external requests when model off.
-- Verify optional local inference with a trusted installed model; test unavailable/model invalid responses, malicious record instructions and no execution.
-- Run Windows/macOS/Linux checks on actual platforms. No claims of live model inference, multi-user auth, concurrency, penetration testing, or production readiness.
+New cases include malformed IDs, dates and Unicode, link removal/version invalidation, approved freeze link restrictions, invalid recovery dates, actual affected scope, scoped freezes, re-evaluation before implementation, closed-window exclusion, adviser scope and evidence citations, malformed JSON, and link/unlink HTTP behavior.
+
+The server is still loopback-only, a single-user prototype. These are not a complete penetration test, calibrated risk model, accessibility certification or production readiness assessment.
+
+## Browser acceptance
+
+A real Playwright Chromium smoke script is supplied as browser_smoke.py. It covers actual desktop and mobile UI interaction, XSS-like input displayed as text, create/edit, transition, link/unlink, filtered export, calendar, readiness, adviser and audit. The local environment lacked Chromium; the attempted browser download was blocked by HTTP 403. Local real-browser execution was therefore unavailable. Follow the GitHub Actions results for hosted validation.
+
+## Remaining validation
+
+Live inference with a trusted installed model (mock adapter checked), Windows/macOS independent real-world UAT, high-volume and crash recovery, accessibility review, independent security testing and multi-user identity/authorization remain unverified or out of scope. Do not use real data or deploy this prototype to a shared/public interface.

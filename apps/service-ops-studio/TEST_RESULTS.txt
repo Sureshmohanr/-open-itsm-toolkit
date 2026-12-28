@@ -1,16 +1,27 @@
+test_adviser_scopes_respected (test_studio.EngineTests.test_adviser_scopes_respected) ... ok
 test_all_advisers_read_only (test_studio.EngineTests.test_all_advisers_read_only) ... ok
 test_all_modules (test_studio.EngineTests.test_all_modules) ... ok
+test_approved_change_rechecked_when_freeze_added (test_studio.EngineTests.test_approved_change_rechecked_when_freeze_added) ... ok
 test_approved_freeze_blocks_change (test_studio.EngineTests.test_approved_freeze_blocks_change) ... ok
+test_approved_freeze_link_guard (test_studio.EngineTests.test_approved_freeze_link_guard) ... ok
 test_change_missing_blocks (test_studio.EngineTests.test_change_missing_blocks) ... ok
+test_closed_change_does_not_conflict (test_studio.EngineTests.test_closed_change_does_not_conflict) ... ok
 test_complete_change (test_studio.EngineTests.test_complete_change) ... ok
 test_conflict_blocks (test_studio.EngineTests.test_conflict_blocks) ... ok
 test_date_requires_tz (test_studio.EngineTests.test_date_requires_tz) ... ok
+test_disjoint_scoped_freeze (test_studio.EngineTests.test_disjoint_scoped_freeze) ... ok
 test_distinct_targets_no_conflict (test_studio.EngineTests.test_distinct_targets_no_conflict) ... ok
 test_duplicate_and_self_link (test_studio.EngineTests.test_duplicate_and_self_link) ... ok
+test_duplicate_group_all_sources (test_studio.EngineTests.test_duplicate_group_all_sources) ... ok
 test_emergency_requires_restoration_evidence (test_studio.EngineTests.test_emergency_requires_restoration_evidence) ... ok
 test_impact_cycles (test_studio.EngineTests.test_impact_cycles) ... ok
+test_invalid_deadline_not_full_coverage (test_studio.EngineTests.test_invalid_deadline_not_full_coverage) ... ok
 test_invalid_module (test_studio.EngineTests.test_invalid_module) ... ok
+test_link_updates_both_versions_and_remove (test_studio.EngineTests.test_link_updates_both_versions_and_remove) ... ok
+test_malformed_dates (test_studio.EngineTests.test_malformed_dates) ... ok
+test_malformed_ids (test_studio.EngineTests.test_malformed_ids) ... ok
 test_missing_query (test_studio.EngineTests.test_missing_query) ... ok
+test_non_asset_not_change_scope (test_studio.EngineTests.test_non_asset_not_change_scope) ... ok
 test_optional_local_adapter_mock (test_studio.EngineTests.test_optional_local_adapter_mock) ... ok
 test_overdue_and_critical (test_studio.EngineTests.test_overdue_and_critical) ... ok
 test_priority (test_studio.EngineTests.test_priority) ... ok
@@ -21,6 +32,7 @@ test_short_title (test_studio.EngineTests.test_short_title) ... ok
 test_sql_injection_text (test_studio.EngineTests.test_sql_injection_text) ... ok
 test_transition_requires_note (test_studio.EngineTests.test_transition_requires_note) ... ok
 test_transition_sequence (test_studio.EngineTests.test_transition_sequence) ... ok
+test_unicode_rejected (test_studio.EngineTests.test_unicode_rejected) ... ok
 test_unknown_field (test_studio.EngineTests.test_unknown_field) ... ok
 test_version_and_edit (test_studio.EngineTests.test_version_and_edit) ... ok
 test_window_order (test_studio.EngineTests.test_window_order) ... ok
@@ -28,15 +40,22 @@ test_window_pair (test_studio.EngineTests.test_window_pair) ... ok
 test_bad_host (test_studio.HttpTests.test_bad_host) ... ok
 test_bad_token (test_studio.HttpTests.test_bad_token) ... ok
 test_body_limit (test_studio.HttpTests.test_body_limit) ... ok
+test_boolean_string_float_id_rejected (test_studio.HttpTests.test_boolean_string_float_id_rejected) ... ok
 test_foreign_origin (test_studio.HttpTests.test_foreign_origin) ... ok
 test_http_record_and_state (test_studio.HttpTests.test_http_record_and_state) ... ok
 test_invalid_json_structure (test_studio.HttpTests.test_invalid_json_structure) ... ok
+test_json_nonfinite_rejected (test_studio.HttpTests.test_json_nonfinite_rejected) ... ok
+test_link_unlink_end_to_end (test_studio.HttpTests.test_link_unlink_end_to_end) ... ok
 test_model_disabled (test_studio.HttpTests.test_model_disabled) ... ok
+test_nested_route_rejected (test_studio.HttpTests.test_nested_route_rejected) ... ok
 test_no_audit_mutation_on_adviser (test_studio.HttpTests.test_no_audit_mutation_on_adviser) ... ok
 test_security_headers (test_studio.HttpTests.test_security_headers) ... ok
+test_static_resources (test_studio.HttpTests.test_static_resources) ... ok
 test_static_whitelist (test_studio.HttpTests.test_static_whitelist) ... ok
+test_surrogate_api_returns_400 (test_studio.HttpTests.test_surrogate_api_returns_400) ... ok
+test_unhashable_kind_returns_400 (test_studio.HttpTests.test_unhashable_kind_returns_400) ... ok
 
 ----------------------------------------------------------------------
-Ran 37 tests in 2.601s
+Ran 56 tests in 7.159s
 
 OK

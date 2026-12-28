@@ -3,6 +3,7 @@ import argparse
 import json
 import secrets
 import sqlite3
+import socket
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlsplit
@@ -25,9 +26,12 @@ def explain_local(model,report,opener=None):
 def make_server(db,port=8765,model=None):
     token=secrets.token_urlsafe(32)
     class Handler(BaseHTTPRequestHandler):
+        def setup(self):
+            self.request.settimeout(5)
+            super().setup()
         def log_message(self,fmt,*args): pass
         def send(self,status,body,typ="application/json; charset=utf-8"):
-            if isinstance(body,(dict,list)): body=json.dumps(body,ensure_ascii=False).encode()
+            if isinstance(body,(dict,list)): body=json.dumps(body,ensure_ascii=True).encode()
             self.send_response(status)
             self.send_header("Content-Type",typ)
             self.send_header("Content-Length",str(len(body)))
@@ -39,9 +43,9 @@ def make_server(db,port=8765,model=None):
             self.end_headers(); self.wfile.write(body)
         def valid(self,write=False):
             host=f"127.0.0.1:{self.server.server_port}"
-            if self.headers.get("Host")!=host or (self.headers.get("Origin") and self.headers.get("Origin")!=f"http://{host}"):
+            if self.headers.get_all("Host")!=[host] or (self.headers.get_all("Origin") not in (None,[f"http://{host}"])):
                 self.send(403,{"error":"Local origin required"}); return False
-            if write and not secrets.compare_digest(self.headers.get("X-Studio-Token",""),token):
+            if write and (len(self.headers.get_all("X-Studio-Token") or [])!=1 or not secrets.compare_digest(self.headers.get("X-Studio-Token","").encode("utf-8"),token.encode("utf-8"))):
                 self.send(403,{"error":"Request token required"}); return False
             return True
         def do_GET(self):
@@ -50,8 +54,8 @@ def make_server(db,port=8765,model=None):
             try:
                 if path=="/api/state":
                     return self.send(200,{"token":token,"modules":E.MODULES,"agents":E.AGENTS,"transitions":E.NEXT,"records":E.list_records(db),"links":E.links(db),"metrics":E.dashboard(db),"audit":[dict(r) for r in db.execute("SELECT * FROM audit ORDER BY id DESC LIMIT 200")],"local_model":bool(model)})
-                if path.startswith("/api/change/"): return self.send(200,E.change_report(db,int(path.rsplit("/",1)[1])))
-                if path.startswith("/api/impact/"): return self.send(200,E.impact(db,int(path.rsplit("/",1)[1])))
+                if path.startswith("/api/change/") and path.count("/")==3: return self.send(200,E.change_report(db,int(path.rsplit("/",1)[1])))
+                if path.startswith("/api/impact/") and path.count("/")==3: return self.send(200,E.impact(db,int(path.rsplit("/",1)[1])))
                 files={"/":("index.html","text/html; charset=utf-8"),"/app.js":("app.js","text/javascript; charset=utf-8"),"/style.css":("style.css","text/css; charset=utf-8")}
                 if path in files:
                     name,typ=files[path]; return self.send(200,(ROOT/"web"/name).read_bytes(),typ)
@@ -61,15 +65,19 @@ def make_server(db,port=8765,model=None):
             if not self.valid(True): return
             try:
                 if self.headers.get_content_type()!="application/json": raise ValueError("JSON required")
+                if self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length") or [])!=1: raise ValueError("Single Content-Length required; chunked bodies unsupported")
                 n=int(self.headers.get("Content-Length","0"))
                 if not 0<n<=MAX_BODY: raise ValueError("Invalid request size")
-                data=json.loads(self.rfile.read(n))
+                raw=self.rfile.read(n)
+                if len(raw)!=n: raise ValueError("Incomplete request")
+                data=json.loads(raw.decode("utf-8"),parse_constant=lambda value: (_ for _ in ()).throw(ValueError("Non-finite JSON numbers not accepted")))
                 if not isinstance(data,dict): raise ValueError("Object required")
                 path=urlsplit(self.path).path
                 if path=="/api/record": result=E.save(db,data)
-                elif path=="/api/edit": result=E.save(db,data,int(data["id"]))
-                elif path=="/api/transition": result=E.transition(db,int(data["id"]),data["target"],data["version"],data["note"])
+                elif path=="/api/edit": result=E.save(db,data,E.record_id(data["id"]))
+                elif path=="/api/transition": result=E.transition(db,E.record_id(data["id"]),data["target"],data["version"],data["note"])
                 elif path=="/api/link": E.link(db,data["source"],data["target"],data["relation"]); result={"ok":True}
+                elif path=="/api/unlink": E.unlink(db,data["source"],data["target"],data["relation"]); result={"ok":True}
                 elif path=="/api/assistant":
                     result=E.assistant(db,data["agent"],data.get("query",""),data.get("record"))
                     if data.get("model") is True:
@@ -78,8 +86,9 @@ def make_server(db,port=8765,model=None):
                         except Exception: result["model_error"]="Local model unavailable or invalid response; deterministic findings unchanged."
                 else: return self.send(404,{"error":"Not found"})
                 self.send(200,result)
-            except (ValueError,KeyError,TypeError,OverflowError) as e:
+            except (ValueError,KeyError,TypeError,OverflowError,RecursionError) as e:
                 self.send(400,{"error":str(e)[:500]})
+            except socket.timeout: self.send(408,{"error":"Request timed out"})
             except sqlite3.Error: self.send(500,{"error":"Database operation failed"})
     return HTTPServer(("127.0.0.1",port),Handler)
 def main():

@@ -53,15 +53,28 @@ AGENTS = {
  "vendor":"Supplier and renewal oversight"
 }
 TERMINAL = {"resolved","closed"}
+SCOPE_KINDS = {"asset","ci","service"}
+RELATIONS = ("depends_on","affects","related_to","caused_by")
+
+def record_id(value):
+    if type(value) is not int or not 0 < value <= 2**63-1:
+        raise ValueError("Record ID must be a positive integer")
+    return value
 def now(): return datetime.now(timezone.utc)
 def iso(d): return d.isoformat(timespec="seconds")
 def date(s):
     if not isinstance(s,str) or len(s)>40: raise ValueError("Use an ISO date-time with timezone")
-    v=datetime.fromisoformat(s.replace("Z","+00:00"))
-    if v.tzinfo is None: raise ValueError("Date-time must include timezone")
-    return v.astimezone(timezone.utc)
+    try:
+        v=datetime.fromisoformat(s.replace("Z","+00:00"))
+        if v.tzinfo is None: raise ValueError("Date-time must include timezone")
+        return v.astimezone(timezone.utc)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("Use a valid ISO date-time with timezone") from exc
 def string(v,n,required=False):
     if not isinstance(v,str) or len(v)>n or (required and not v.strip()): raise ValueError("Invalid text")
+    try: v.encode("utf-8")
+    except UnicodeEncodeError as exc: raise ValueError("Invalid Unicode text") from exc
+    if "\x00" in v: raise ValueError("Text cannot contain NUL")
     return v.strip()
 def init(db):
     db.row_factory=sqlite3.Row
@@ -80,7 +93,7 @@ def connect(path):
 def obj(r):
     out=dict(r); out["fields"]=json.loads(out["fields"]); return out
 def get(db,i):
-    r=db.execute("SELECT * FROM records WHERE id=?",(i,)).fetchone()
+    r=db.execute("SELECT * FROM records WHERE id=?",(record_id(i),)).fetchone()
     if not r: raise ValueError("Record not found")
     return obj(r)
 def list_records(db):
@@ -90,17 +103,19 @@ def log(db,i,action,detail):
 def normal(data):
     if not isinstance(data,dict): raise ValueError("Object required")
     kind=data.get("kind")
-    if kind not in MODULES: raise ValueError("Unknown module")
+    if not isinstance(kind,str) or kind not in MODULES: raise ValueError("Unknown module")
     fields=data.get("fields",{})
     if not isinstance(fields,dict) or set(fields)-set(MODULES[kind][1].split("|")): raise ValueError("Unknown module field")
     fields={k:string(v,2000) for k,v in fields.items()}
     d={"kind":kind,"title":string(data.get("title",""),180,True),"description":string(data.get("description",""),4000),"owner":string(data.get("owner",""),120),"priority":data.get("priority","P3"),"fields":fields}
     if d["priority"] not in PRI: raise ValueError("Invalid priority")
     for name in ("due","start","end"):
-        d[name]=iso(date(data[name])) if data.get(name) else None
+        value=data.get(name)
+        d[name]=None if value is None or value=="" else iso(date(value))
     if bool(d["start"])!=bool(d["end"]) or (d["start"] and date(d["start"])>=date(d["end"])): raise ValueError("Provide a valid start and end together")
     return d
 def save(db,data,i=None):
+    if i is not None: record_id(i)
     d=normal(data); t=iso(now())
     vals=[d[k] for k in ("kind","title","description","owner","priority")]+[json.dumps(d["fields"],ensure_ascii=False),d["due"],d["start"],d["end"]]
     with db:
@@ -117,14 +132,29 @@ def save(db,data,i=None):
     return get(db,i)
 def links(db):
     return [dict(r) for r in db.execute("SELECT * FROM links ORDER BY source,target,relation")]
+def _validate_link(db,s,t,relation):
+    record_id(s); record_id(t)
+    if s==t or relation not in RELATIONS: raise ValueError("Invalid link")
+    a=get(db,s); b=get(db,t)
+    if any(r["kind"] in ("change","freeze") and r["status"] not in ("open","review") for r in (a,b)):
+        raise ValueError("Return affected change or freeze to review before modifying links")
+def _touch_links(db,s,t,action,relation):
+    tstamp=iso(now())
+    db.execute("UPDATE records SET version=version+1,updated=? WHERE id IN (?,?)",(tstamp,s,t))
+    log(db,s,action,f"{relation} #{t}")
+    log(db,t,action,f"Incoming {relation} from #{s}")
 def link(db,s,t,relation):
-    if type(s) is not int or type(t) is not int or s==t or relation not in ("depends_on","affects","related_to","caused_by"): raise ValueError("Invalid link")
     with db:
-        a=get(db,s); b=get(db,t)
-        if any(r["kind"]=="change" and r["status"] not in ("open","review") for r in (a,b)): raise ValueError("Return affected change to review before linking")
+        _validate_link(db,s,t,relation)
         try: db.execute("INSERT INTO links VALUES(?,?,?)",(s,t,relation))
         except sqlite3.IntegrityError as e: raise ValueError("Duplicate link") from e
-        log(db,s,"link",f"{relation} #{t}")
+        _touch_links(db,s,t,"link",relation)
+def unlink(db,s,t,relation):
+    with db:
+        _validate_link(db,s,t,relation)
+        cur=db.execute("DELETE FROM links WHERE source=? AND target=? AND relation=?",(s,t,relation))
+        if not cur.rowcount: raise ValueError("Link not found")
+        _touch_links(db,s,t,"unlink",relation)
 def impact(db,i):
     get(db,i)
     # Reverse dependencies: if A depends on B, disruption at B can reach A.
@@ -142,32 +172,36 @@ def impact(db,i):
             if nxt not in seen:
                 seen.add(nxt); p=path+[nxt]; found.append({"id":nxt,"path":p,"title":get(db,nxt)["title"]}); queue.append((nxt,p))
     return found
+def affected_scope(db,i):
+    return {x["id"] for x in impact(db,i) if get(db,x["id"])["kind"] in SCOPE_KINDS}
 def change_report(db,i):
     r=get(db,i)
     if r["kind"]!="change": raise ValueError("Select a change")
     missing=[c for c in CONTROLS if not r["fields"].get(c,"").strip()]
     if not r["owner"]: missing.append("Named owner")
     if not r["start"]: missing.append("Implementation window")
+    deadline_valid=False
     if r["fields"].get("Recovery deadline"):
         try:
             deadline=date(r["fields"]["Recovery deadline"])
             if not r["end"] or deadline<date(r["end"]): missing.append("Recovery deadline must be at or after window end")
+            else: deadline_valid=True
         except ValueError: missing.append("Recovery deadline must be timezone-aware ISO date-time")
-    targets={x["id"] for x in impact(db,i)}
-    if not targets: missing.append("At least one affected/dependent record linked")
+    targets=affected_scope(db,i)
+    if not targets: missing.append("At least one affected asset, CI or service linked")
     conflicts=[]
     if r["start"]:
         for other in list_records(db):
             if other["id"]==i or other["kind"]!="change" or other["status"] in TERMINAL or not other["start"]: continue
             if date(r["start"])<date(other["end"]) and date(other["start"])<date(r["end"]):
-                shared=sorted(targets & {x["id"] for x in impact(db,other["id"])})
+                shared=sorted(targets & affected_scope(db,other["id"]))
                 if shared: conflicts.append({"id":other["id"],"shared":shared})
     freezes=[]
     if r["start"]:
         for other in list_records(db):
             if other["kind"]!="freeze" or other["status"] not in ("approved","in_progress") or not other["start"]: continue
             if date(r["start"])<date(other["end"]) and date(other["start"])<date(r["end"]):
-                scoped={x["id"] for x in impact(db,other["id"])}
+                scoped=affected_scope(db,other["id"])
                 if not scoped or scoped & targets: freezes.append(other["id"])
     proposed=r["fields"].get("Proposed change class","").lower()
     if proposed and proposed not in ("normal","standard","expedited","emergency"): missing.append("Recognized change class")
@@ -177,7 +211,7 @@ def change_report(db,i):
     # Transparent attention score, not a calibrated probability.
     factors={"priority": {"P1":35,"P2":20,"P3":10,"P4":5}[r["priority"]], "affected_scope":min(25,len(targets)*5), "incomplete_controls":min(25,len(missing)*5), "calendar_exceptions":15 if conflicts or freezes else 0}
     total=len(CONTROLS)+3
-    filled=sum(bool(r["fields"].get(c,"").strip()) for c in CONTROLS)+bool(r["owner"])+bool(r["start"])+bool(targets)
+    filled=sum(bool(r["fields"].get(c,"").strip()) for c in CONTROLS if c!="Recovery deadline")+deadline_valid+bool(r["owner"])+bool(r["start"])+bool(targets)
     return {"record":i,"coverage":round(100*filled/total),"missing":missing,"conflicts":conflicts,"affected":sorted(targets),"freeze_conflicts":freezes,"attention_score":sum(factors.values()),"attention_factors":factors,"ready":not missing and not conflicts and not freezes,"note":"Completeness only; evidence content and approval authority require human review."}
 def transition(db,i,target,version,note):
     note=string(note,1000,True)
@@ -196,7 +230,7 @@ def dashboard(db):
     overdue=[r["id"] for r in active if r["due"] and date(r["due"])<now()]
     return {"total":len(items),"active":len(active),"overdue":overdue,"critical":[r["id"] for r in active if r["priority"]=="P1"],"by_kind":dict(Counter(r["kind"] for r in items)),"by_status":dict(Counter(r["status"] for r in items)),"change_blockers":[r["id"] for r in active if r["kind"]=="change" and not change_report(db,r["id"])["ready"]]}
 def assistant(db,agent,query="",record=None):
-    if agent not in AGENTS: raise ValueError("Unknown assistant")
+    if not isinstance(agent,str) or agent not in AGENTS: raise ValueError("Unknown assistant")
     query=string(query,500); rows=list_records(db); selected=get(db,record) if record is not None else None
     active=[r for r in rows if r["status"] not in TERMINAL]; result=[]; cited=set()
     def add(r,why):
@@ -209,9 +243,14 @@ def assistant(db,agent,query="",record=None):
         add(selected,"Starting point")
         for x in impact(db,selected["id"]): add(get(db,x["id"]),f"Dependency path {x['path']}")
     elif agent in ("sla","leadership"):
-        d=dashboard(db); result.append(f"Total {d['total']}; active {d['active']}; overdue {len(d['overdue'])}; critical {len(d['critical'])}; changes with blockers {len(d['change_blockers'])}.")
-        for r in active:
-            if r["id"] in set(d["overdue"]+d["critical"]+d["change_blockers"]): add(r,"Needs review; inspect SLA, priority and/or readiness.")
+        d=dashboard(db)
+        if selected:
+            flags=[label for key,label in (("overdue","overdue"),("critical","critical"),("change_blockers","change blockers")) if selected["id"] in d[key]]
+            add(selected, f"State: {selected['status']}; priority: {selected['priority']}; flags: {', '.join(flags) or 'none'}.")
+        else:
+            result.append(f"Total {d['total']}; active {d['active']}; overdue {len(d['overdue'])}; critical {len(d['critical'])}; changes with blockers {len(d['change_blockers'])}.")
+            for r in active:
+                if r["id"] in set(d["overdue"]+d["critical"]+d["change_blockers"]): add(r,"Needs review; inspect SLA, priority and/or readiness.")
     else:
         kinds={"triage":{"incident","request","event"},"problem":{"incident","problem"},"knowledge":{"knowledge"},"asset":{"asset","ci"},"security":{"security","risk"},"improvement":{"improvement","incident","problem"},"release":{"release","deployment","change"},"vendor":{"vendor","contract","license"}}[agent]
         words=set(re.findall(r"\w+",query.casefold()))
@@ -220,11 +259,15 @@ def assistant(db,agent,query="",record=None):
         candidates=sorted(candidates,key=lambda r:(-score(r),PRI.index(r["priority"]),r["id"]))
         if words: candidates=[r for r in candidates if score(r)]
         for r in candidates[:12]:
-            absent=[k for k in MODULES[r["kind"]][1].split("|") if not r["fields"].get(k)]
+            absent=[k for k in (CONTROLS if r["kind"]=="change" else MODULES[r["kind"]][1].split("|")) if not r["fields"].get(k)]
             add(r,f"{r['priority']}, {r['status']}, owner: {r['owner'] or 'unassigned'}; incomplete fields: {', '.join(absent) or 'none'}.")
         if agent=="problem":
             repeats=Counter(r["title"].casefold() for r in candidates if r["kind"]=="incident")
-            result.extend(f"Repeated exact incident title ({n}): {t}" for t,n in repeats.items() if n>1)
+            for t,n in repeats.items():
+                if n>1:
+                    group=[r["id"] for r in candidates if r["kind"]=="incident" and r["title"].casefold()==t]
+                    cited.update(group)
+                    result.append(f"Repeated exact incident title ({n}): {t}; sources: {group}")
     return {"agent":AGENTS[agent],"mode":"deterministic, read-only","findings":result or ["No matching records; do not infer missing facts."],"sources":sorted(cited),"notice":"Advisory only. No actions or approvals performed."}
 def seed(db):
     if db.execute("SELECT 1 FROM settings WHERE key='seeded'").fetchone(): return
