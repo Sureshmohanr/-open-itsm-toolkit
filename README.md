@@ -28,3 +28,7 @@ python -m unittest discover -s tests -v
 
 ## Contributing
 See CONTRIBUTING.md and SECURITY.md. No internal customer data, employer IP, credentials or proprietary documentation may be included.
+
+## AI assistant skill
+
+The [ITSM Governance skill](skills/itsm-governance/SKILL.md) provides independent ITIL 4-aligned guidance across all 34 practices, with operational playbooks and assurance/metrics references. Copy the `skills/itsm-governance` folder into your assistant's supported skills directory or open the SKILL.md and follow the reference links. It is educational guidance, not an official ITIL practice guide or an approval authority.
