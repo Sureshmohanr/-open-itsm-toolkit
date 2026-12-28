@@ -1,0 +1,4 @@
+interface:
+  display_name: "ITSM Governance"
+  short_description: "ITSM workflows, operations and governance"
+  default_prompt: "Use $itsm-governance to assess an IT service issue and propose the appropriate workflow."
