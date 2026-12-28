@@ -2,7 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
-import socket, subprocess, sys, time
+import socket, subprocess, sys, time, os, base64, textwrap
 from playwright.sync_api import sync_playwright, expect
 
 ROOT=Path(__file__).resolve().parent
@@ -27,6 +27,11 @@ def run():
                 page.goto(base+"/")
                 expect(page.get_by_role("heading",name="Operations overview")).to_be_visible()
                 expect(page.get_by_text("Blocked changes",exact=True)).to_be_visible()
+                if os.getenv("STUDIO_CAPTURE")=="1":
+                    raw=page.screenshot(type="jpeg",quality=68)
+                    for i,part in enumerate(textwrap.wrap(base64.b64encode(raw).decode(),800)):
+                        print(f"STUDIO_CAPTURE_{i:04d}:{part}")
+                    print(f"STUDIO_CAPTURE_END:{len(raw)}")
                 # Real create, text-only rendering, and edit.
                 page.get_by_role("button",name="+ New record",exact=True).click()
                 title="<img src=x onerror=alert(1)> smoke incident"
