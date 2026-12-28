@@ -68,8 +68,10 @@ def run():
                 page.get_by_label("Request details for Example customer portal").fill("Fictional sandbox access")
                 page.get_by_role("button",name="Preview request").click()
                 page.get_by_role("button",name="Confirm and submit request").click()
+                expect(page.locator("#message")).to_contain_text("submitted.")
                 expect(page.get_by_role("heading",name="My requests")).to_be_visible()
                 expect(page.get_by_text("Service request: Example customer portal",exact=False).last).to_be_visible()
+                expect(page.get_by_role("button",name="Confirm and submit request")).to_have_count(0)
                 capture(page,"studio-service-portal-v020")
                 page.set_viewport_size({"width":390,"height":844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"),"Mobile portal overflows"

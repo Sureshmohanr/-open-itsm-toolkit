@@ -7,7 +7,7 @@ const btn=(label,fn,cls="secondary")=>{const b=el("button",label,cls);b.type="bu
 const error=e=>$("message").textContent=e.message||String(e);
 const clear=()=>$("message").textContent="";
 async function api(path,data){const opts=data===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-Studio-Token":state?.token||""},body:JSON.stringify(data)};const response=await fetch(path,opts);const obj=await response.json();if(!response.ok){const e=Error(obj.error||"Request failed");e.status=response.status;throw e}return obj}
-async function refresh(){try{state=await api("/api/state")}catch(e){if(e.status===401){showLogin();return}throw e}$("new").disabled=!canEdit();render()}
+async function refresh(){try{state=await api("/api/state")}catch(e){if(e.status===401){showLogin();return}throw e}$("new").disabled=!canEdit();$("new").hidden=state.role==="requester";render()}
 const panel=(title,...children)=>append(el("section",undefined,"panel"),el("h2",title),...children);
 const label=(name,input)=>{input.setAttribute("aria-label",name);return append(el("label",name),input)};
 const select=(values,chosen)=>{const s=el("select");for(const [v,t] of values){const o=el("option",t);o.value=v;s.append(o)}if(chosen!==undefined)s.value=chosen;return s};
@@ -138,7 +138,7 @@ function sourceLinks(ids){return row(...[...new Set(ids||[])].filter(x=>state.re
 function cardData(title,data){return panel(title,...Object.entries(data||{}).map(([k,v])=>append(el("div",undefined,"listitem"),el("strong",displayKey(k)),el("div",valueText(v),"notes"))))}
 function jsonInput(value){const x=area(JSON.stringify(value,null,2));x.className="codeinput";return x}
 function showLogin(){
-    state=null;$("nav").replaceChildren();$("heading").textContent="Sign in";$("new").disabled=true;
+    state=null;$("nav").replaceChildren();$("heading").textContent="Sign in";$("new").disabled=true;$("new").hidden=true;
     const user=input(),password=input("","password");user.autocomplete="username";password.autocomplete="current-password";
     const form=el("form");form.append(label("Username",user),label("Password",password));
     const login=el("button","Sign in");login.type="submit";form.append(login);
