@@ -1,71 +1,68 @@
-![ServiceOps Studio — evidence-driven service operations](docs/images/serviceops-banner.jpg)
+<p align="center">
+  <img src="docs/images/serviceops-banner.jpg" alt="ServiceOps Studio — evidence-driven service operations" width="100%">
+</p>
 
-# ServiceOps Studio
+<h1 align="center">ServiceOps Studio</h1>
+<p align="center"><strong>Move from reactive ticket handling to evidence-backed service decisions.</strong></p>
 
-**Turn service records into actionable, evidence-backed operational decisions.**
+<p align="center">
+  <img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-0E7490?style=for-the-badge">
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-2563EB?style=for-the-badge&logo=python&logoColor=white">
+  <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-16A34A?style=for-the-badge">
+  <img alt="Local-first" src="https://img.shields.io/badge/local--first-no%20paid%20API-7C3AED?style=for-the-badge">
+</p>
 
-ServiceOps Studio is an independent, MIT-licensed, local-first IT service operations workbench. It connects incident, change, asset, configuration and service records; surfaces incomplete evidence and schedule conflicts; and provides read-only specialist advice. Designed for service managers, ITSM practitioners, operational governance teams and developers exploring responsible AI.
+<p align="center">
+  <a href="https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/workflows/test.yml"><img alt="Repository tests" src="https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/workflows/test.yml/badge.svg"></a>
+  <a href="https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/runs/52272795318"><img alt="Source release verified" src="https://img.shields.io/badge/source%20release-244%20Studio%20tests%20passed-16A34A"></a>
+</p>
 
-[Quick start](#quick-start) · [Try a real workflow](#try-a-real-workflow) · [Capabilities](#what-you-can-do-today) · [Specialist review center](#specialist-review-center) · [Architecture](#architecture) · [Roadmap](ROADMAP.md) · [Contribute](#contribute)
+**ServiceOps Studio is an independent, MIT-licensed, local-first workbench for IT service management (ITSM) and responsible AI experimentation.** It links service records, helps uncover missing evidence, and produces traceable specialist findings without a required cloud service or AI subscription.
 
-**v0.2.0 · 25 record types · 12 deterministic advisers · 2 specialist review engines · Python standard library runtime · MIT**
+[Problem & value](#the-problem) · [Who it helps](#who-is-it-for) · [Quick start](#quick-start) · [Visual tour](#product-tour) · [Capabilities](#capabilities) · [Support & contribute](#support-this-project)
 
-[![Repository tests](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/workflows/test.yml/badge.svg)](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/workflows/test.yml)
+> [!IMPORTANT]
+> Working early-stage learning project, not a production ITSM replacement. Use fictional or synthetic data only. No adviser, chatbot or agent independently authorizes or executes changes.
 
-> **Start here:** This is a working local demonstration with optional protected multi-account mode for fictional or synthetic data, not a production ITSM replacement. No sign-up, API key or cloud service is required. Optional local AI explanation is separate from the rule engine. No AI can approve or execute operational changes.
+## The problem
 
-## v0.2.0 — protected local workspace and intelligent service operations
+Operational decisions often depend on information scattered across tickets, knowledge articles, change schedules and asset inventories. A service manager may need to find out **what is affected, what is missing, who should review it, and what needs attention** before an action can be considered.
 
-- **Protected workspace:** administrator bootstrap, five roles, session isolation, CSRF and requester-only portal. Anonymous local demo remains available with a separate database.
-- **Workflow designer:** configure required evidence and CAB quorum; votes bound to record/version/context. Existing change controls remain mandatory.
-- **Grounded chatbot and agent coordinator:** retrieve published knowledge with citations and assemble fixed read-only specialist plans; optional local-model suggestions require consent.
-- **Service portal:** browse published offerings, preview and explicitly submit open requests; requester sees only own request status.
-- **CMDB/asset import:** validated bounded JSON import, preview digest, duplicate/reference/cycle checks, atomic commit. No live asset discovery.
-- **Service levels and risk:** working-hour calendar, declared targets, escalation candidates, transparent exposure scores and trend counts; not predictive AI or contractual SLA measurement.
-- **Integration and packaging:** local REST API, declarative manifest registry without execution, Dockerfile for Linux host-network deployment.
+A chatbot that supplies a confident answer without evidence can make this problem worse. More tickets alone don't give a team a reliable, accountable decision.
 
-### Actual screenshots from the verified Chromium run
+Studio explores a different approach: **connect operational context, surface review gaps, and keep people in control.**
 
-**Cited ITSM chatbot** — exact knowledge record and excerpt with source navigation.
+![Original explanatory graphic: collect linked records, review evidence and decide with human accountability](docs/images/value-map-v020.png)
 
-![Chatbot retrieving a fictional troubleshooting article with evidence citation](docs/images/studio-chatbot-v020.jpg)
+### What value will I get?
 
-**Human-controlled agent workspace** — fixed specialist steps, record-backed findings, no autonomous action.
+| Common challenge | What you can do in Studio | Practical output |
+| :--- | :--- | :--- |
+| Incident queue is difficult to prioritize | Review impact, urgency, due dates and assignments | Structured triage findings |
+| Change readiness takes repeated manual checks | Assess declared evidence, overlap, freeze and dependency conflicts | Readiness report and review blockers |
+| Problem records lack follow-through | Inspect recurring incidents, RCA and corrective-action evidence | Traceable investigation gaps |
+| Knowledge is hard to find | Ask the local chatbot about published guidance | Source-backed excerpts with record references |
+| Asset and service relationships are unclear | Preview validated CMDB imports and trace affected scope | Import validation and linked impact paths |
+| Unreviewed AI advice is risky | Use fixed, read-only agent plans and explicit human decisions | Inspectable recommendations, not automated approvals |
 
-![Agent workspace showing the incident response plan and cited source records](docs/images/studio-agent-workspace-v020.jpg)
+These are intended practical benefits, not measured time or cost savings. Future pilots should measure review completeness, reproducibility and time needed for synthetic tasks.
 
-**Self-service portal** — requester sees a published offering and their own submitted request.
+## Who is it for?
 
-![Requester portal with confirmed synthetic service request and status](docs/images/studio-service-portal-v020.jpg)
+![Original audience infographic for service managers, incident and problem managers, change governance, asset and CMDB staff, developers and learners](docs/images/audience-map-v020.png)
 
-All three images are actual 1440 × 900 screenshots of the synthetic test workspace, not mockups.
+- **IT service managers and service delivery leads:** prioritize active work and support service reviews.
+- **Incident, major incident and problem managers:** explore triage, restoration evidence and recurring-incident candidates.
+- **Change, release and governance managers:** inspect readiness, conflicts, dependencies and CAB evidence.
+- **Asset and configuration managers:** explore import quality and asset-to-service relationships.
+- **Developers, automation engineers and AI practitioners:** extend a small, testable local codebase.
+- **ITIL learners, educators and students:** practice evidence-driven scenarios with synthetic examples.
 
-See [API and role boundaries](docs/API.md), [local deployment](docs/DEPLOYMENT.md), [security](SECURITY.md) and [release assurance](RELEASE_ASSURANCE.md). This remains an experimental local-first project, not a full enterprise ITSM replacement.
-
-## See the workspace
-
-![Actual seeded operations overview showing 26 fictional records, one overdue item, one critical item and two blocked changes](docs/images/studio-overview-v012.jpg)
-
-*Actual screenshot from the Chromium validation run using synthetic demo data. Counts are examples, not customer outcomes.*
-
-## Why this project exists
-
-Good service governance requires more than creating tickets. A change may have incomplete recovery evidence, dependencies across services, overlapping work or an active freeze. An incident may not have a named owner or an overdue action may get lost in a queue.
-
-Studio brings the relevant records, checks and operational context into one local workspace. It is built to make decisions inspectable, rather than asking users to trust an opaque score or AI answer.
-
-| If you need to… | Studio helps you… |
-| --- | --- |
-| Review a change before implementation | Find declared evidence gaps, check planned windows and trace downstream impact. |
-| See what requires attention | Surface critical records, overdue work and blocked changes. |
-| Understand service dependencies | Follow directed asset, CI and service relationships. |
-| Prepare a service review | Retrieve record-backed findings and export advisory reports. |
-| Explore AI without a subscription | Use deterministic specialists offline; optionally enable a trusted local model. |
-| Learn or extend ITSM workflows | Use a small, inspectable codebase, synthetic data and automated tests. |
+**Not sure where to begin?** Read the [four practical use cases](docs/USE_CASES.md) or start with the seeded demo below.
 
 ## Quick start
 
-**Requirements:** Python 3.10+ and a modern browser on the same computer. Git is needed only for cloning. The runtime uses the Python standard library; no pip install is required.
+**Requirements:** Python 3.10+ and a browser on the same computer. The application uses the Python standard library; no runtime package install or paid AI API is required.
 
 ```bash
 git clone https://github.com/Sureshmohanr/-open-itsm-toolkit.git open-itsm-toolkit
@@ -73,146 +70,192 @@ cd open-itsm-toolkit/apps/service-ops-studio
 python app.py --seed
 ```
 
-Open **http://127.0.0.1:8765**. To start an empty workspace on first run, omit `--seed`. Choose a separate database with `--db path/to/demo.sqlite3`. Stop the server with Ctrl+C.
+Open **http://127.0.0.1:8765**. The local demo contains intentionally incomplete synthetic records and overlapping fictional change windows. Stop with Ctrl+C.
 
-**Using a phone?** Browse the source and documentation from GitHub mobile. To run the application, use a computer with Python and a browser; it does not provide a hosted mobile service.
+> [!TIP]
+> In your first 10 minutes, inspect the seeded incident, run an operations review, open a change readiness report, then ask the chatbot about the demo portal timeout. Try the incident agent goal. This is a suggested exploration sequence, not a measured completion time.
 
-## Try a real workflow
+On a phone? Browse the documentation and screenshots on GitHub mobile. The application runs locally on a computer with Python and a browser; it is not a hosted mobile service.
 
-![Change assurance workflow: record evidence, link scope, check readiness, revise blockers or proceed to human review](docs/images/change-assurance.png)
-
-1. Start the seeded application and inspect the overdue synthetic incident on the overview.
-2. Open **Change calendar** and review two fictional changes with overlapping windows and common impact.
-3. Open a change and choose **Check readiness**. The report explains missing/invalid evidence, overlaps, freezes and an attention score.
-4. Add or remove a relationship while the change is open or in review. Use an `affects` link to an asset, configuration item or service; trace downstream impact. Enter required evidence and valid timestamps, then resolve the overlap.
-5. Move the change to review and apply the next transition with a rationale. Approval and implementation transitions recheck the rules. Review the contents and authorization independently.
-6. Open **Review center**, choose Operations or Governance, select all supported records or one record, and run a review. Inspect source records and export the findings.
-7. Run a specialist adviser for keyword-based guidance. Inspect the operational audit history.
-
-The synthetic workspace intentionally contains incomplete data and conflicts. This is a teaching example, not an operational procedure or calibrated risk model.
-
-## What you can do today
-
-| Domain | Working record types |
-| --- | --- |
-| Service operations | Incident, service request, problem, event, operational task |
-| Governance and delivery | Change, change freeze, release, deployment |
-| Asset and configuration | Asset, configuration item, license |
-| Service performance | Service catalog, service level, capacity and availability |
-| Supplier and finance | Supplier, contract, budget |
-| Security and resilience | Security issue, risk, access request, continuity |
-| Improvement and knowledge | Improvement, knowledge, project |
-
-All 25 types share create, view, search, controlled edit, status transitions, relationship management, rationale and JSON export. They are foundational typed registers, not full implementations of every ITSM practice.
-
-### Specialist review center
-
-![Specialist review center workflow: record evidence, operations and governance checks, findings and human validation](docs/images/specialist-review-flow.png)
-
-Two independent, read-only review engines provide structured evidence gaps, suggested actions and record IDs, with a record-scoped view and JSON export.
-
-| Review area | Implemented checks |
-| --- | --- |
-| Incident and major incident | Illustrative 3×3 impact/urgency matrix, recorded-priority mismatch, major-incident review candidate, restoration evidence and directly linked or similar incident candidates. |
-| Problem management | Declared RCA evidence, known error, correction and effectiveness gaps; directly linked incidents versus similarity candidates. |
-| Service operations | Active incident priority and assignment, repeated title groups, measured eligible incident/request due-date cohort, completed met/breached counts, active exceptions and unmeasurable records. |
-| Change assurance | Declared class guidance, incident restoration context, existing readiness and calendar blockers, prerequisite cycles and unfinished dependencies. |
-| Release, deployment and project | Declared evidence, planned boundaries, explicit prerequisites versus loose associations, unfinished prerequisites and linked changes with existing engine blockers. |
-| IT asset and configuration | Duplicate normalized asset tags, missing lifecycle/configuration fields and directional downstream service paths. |
-
-**Actual application screens (fictional data only):**
-
-![Operations review highlighting evidence gaps and suggested actions for a fictional incident](docs/images/studio-operations-review.jpg)
-
-![Governance review showing declared readiness gaps for a fictional change](docs/images/studio-governance-review.jpg)
-
-**How to use:** Open Review center, select a review area and optional record, run the review, filter by name or evidence gap, expand evidence details, open cited source records, or export the structured JSON. The operations review is scoped to incidents, requests and problems; the portfolio measurements are available for all supported records. Governance review covers changes, releases, deployments, projects, assets and CIs.
-
-Incident records accept optional impact/urgency (high, medium, low), impact evidence and restoration validation; problem records accept optional RCA evidence, corrective-action owner and effectiveness validation. The matrix and due-date measurements are illustrative, not organizational priority policy or contractual SLA. Correlation is not causation, and a clear checklist is not approval. The operations report returns up to 50 prioritized detail rows, while portfolio metrics include all eligible records.
-
-See [release review and defect register](RELEASE_ASSURANCE.md) for multidisciplinary ownership, resolved bugs and outstanding product controls.
-
-### Change assurance and operational intelligence
-
-- Seven declared evidence inputs, a named owner, planned window, relevant affected scope and a timezone-aware recovery deadline.
-- Optional change class with additional emergency/expedited criteria.
-- Checks for overlapping non-terminal changes with shared affected assets, CIs or services; approved/in-progress freeze windows (unscoped freezes are global in this demo).
-- Directed dependency paths, cycle protection and transparent, uncalibrated attention factors.
-- Recheck before approval and implementation; protected change and freeze links require return to review.
-- Dashboard counts, priority and due-date exceptions, calendar, record-linked findings and recent audit history.
-
-These checks validate declared values, not evidence artifacts, operational impact completeness, role identity or organizational approval authority. They do not infer a change is safe.
-
-### Twelve specialist advisers
-
-Incident triage · Change assurance · Dependency impact · Service levels · Problem investigation · Knowledge retrieval · Asset/CI quality · Leadership briefing · Security review · Continual improvement · Release readiness · Supplier review.
-
-Advisers work with the current stored records and cite record IDs. They use deterministic keyword retrieval, rules and simple counts; they never execute changes. See [the adviser playbook](ADVISER_PLAYBOOK.md).
-
-### Optional local AI
-
-Install and run a trusted local Ollama instance separately, with a locally installed model whose license permits your use. Then:
+### Protected mode
 
 ```bash
-python app.py --seed --local-model YOUR_INSTALLED_LOCAL_MODEL
+python app.py --protected --db studio-protected.sqlite3 --seed
 ```
 
-Explicitly opt in in the advisers view before sharing the generated findings with the configured loopback model. Ensure the model service cannot forward data to external providers. No weights or AI subscriptions are bundled; the adapter is mock-tested, not live-inference validated. See [security restrictions](SECURITY.md).
+First boot prompts you to create an administrator username and password. There are no default credentials. Choose a separate protected database; it cannot be reopened as anonymous demo mode.
+
+| Role | Access |
+| :--- | :--- |
+| Administrator | User management, policies, calendar, imports and approved controls |
+| Operator | Records, relationships and review requests; no approval transition |
+| Approver | Review decisions and allowed review/approval transitions; no record edits |
+| Viewer | Staff read-only access |
+| Requester | Published catalogue and own request status only |
+
+### Docker (Linux local-only)
+
+```bash
+docker build -t serviceops-studio:0.2.0 .
+docker volume create studio-data
+docker run --rm -it --network host -v studio-data:/data serviceops-studio:0.2.0 --protected --seed
+```
+
+Linux image build, non-root UID and anonymous demo container smoke were verified. Protected mode was separately verified using host Python/Chromium; protected container bootstrap and Docker Desktop host networking remain untested. [Deployment guide](docs/DEPLOYMENT.md).
+
+## Product tour
+
+Explore the real interface before installing. Each screenshot below was captured from the synthetic validation workspace; none is a generated UI mockup.
+
+### Operations dashboard
+
+![Actual seeded operations dashboard](docs/images/studio-overview-v012.jpg)
+
+**See what needs attention**: active records, overdue work, critical incidents and blocked changes. The overview uses the same operational data as the specialist review engines.
+
+### Grounded ITSM chatbot
+
+![Actual chatbot with a fictional knowledge record and cited source](docs/images/studio-chatbot-v020.jpg)
+
+Ask a question and retrieve excerpts from published local knowledge. The source record is visible; uncertain or missing evidence is not invented. Optional, separately configured local language model explanations require explicit consent.
+
+### Human-controlled agent workspace
+
+![Actual incident-response agent plan with source references](docs/images/studio-agent-workspace-v020.jpg)
+
+Six fixed specialist workflows organize review for **incident**, **problem**, **change**, **service**, **portfolio** and **knowledge** goals. Agents return findings and suggested checks, not operational commands.
+
+### Change and governance review
+
+![Original change assurance diagram: check evidence and scope, then review blockers before human decisions](docs/images/change-assurance.png)
+
+![Actual change governance report showing missing declared controls](docs/images/studio-governance-review.jpg)
+
+Review evidence, assess readiness and identify dependency or calendar conflicts. In protected mode, configurable CAB decisions use distinct reviewers, revision-bound votes and explicit state transitions.
+
+### Self-service portal
+
+![Actual requester view with submitted fictional service request](docs/images/studio-service-portal-v020.jpg)
+
+Browse published offerings, preview a request, explicitly confirm submission, and track your own request status. Requesters cannot access internal staff records.
+
+<details>
+<summary><strong>See the service operations review and specialist decision flow</strong></summary>
+
+![Actual incident and service operations review](docs/images/studio-operations-review.jpg)
+
+![Specialist review and human validation flow](docs/images/specialist-review-flow.png)
+
+</details>
+
+*All application screenshots are from verified Chromium runs with synthetic records. They are not customer data or generated product mockups.*
+
+## Capabilities
+
+### 🟦 Service operations
+
+Incident, service request, problem, event and operational task records; priority and due-date exceptions, illustrative triage, RCA evidence, linked incident candidates, review reports and audit history.
+
+### 🟩 Change, release and delivery governance
+
+Change, change freeze, release, deployment and project records; configurable workflow evidence, readiness and calendar conflict analysis, dependency checks, CAB separation and version-bound decisions.
+
+### 🟨 Asset, configuration and service context
+
+Asset, configuration item, license and service records with published catalogue offerings; validated bounded CMDB import, preview digest and all-or-nothing commit, normalized identity checks and linked impact paths.
+
+### 🟪 Knowledge, service management and improvement
+
+Knowledge, service level, capacity and availability, continual improvement; published article retrieval, deterministic agents, business-hours calendar with fixed UTC offset and escalation candidates.
+
+### 🟥 Risk, resilience and commercial oversight
+
+Security, risk, continuity, access request, vendor, contract and budget registers; transparent risk signals, review and evidence tracking.
+
+**25 record types · 12 deterministic advisers · 2 structured review engines · 6 agent goals · 5 protected roles.** These are typed foundational registers, not complete implementations of every ITSM practice. See the [detailed user guide](docs/USER_GUIDE.md) and [adviser playbook](ADVISER_PLAYBOOK.md) for exact scope.
+
+## Responsible AI and security
+
+| Implemented | Deliberate limits |
+| :--- | :--- |
+| Scoped knowledge retrieval with record IDs and excerpts | No guarantee against all prompt injection; validate every source |
+| Fixed specialist agents and transparent heuristics | No autonomous production changes or calibrated prediction |
+| Optional local-model explanation with consent | Live model inference not validated; no cloud model required |
+| Local authentication, session CSRF, role authorization and CAB gates | No SSO, TLS, tenant isolation, encryption at rest or internet exposure |
+| Local REST API and declarative plugin manifest registry | No downloaded or executed plugins, live discovery, external integrations or notifications |
+
+The server listens only on loopback and rejects foreign origins. SQLite records are plaintext. Read the [security boundaries](SECURITY.md) before operating; do not use real employer or customer records.
 
 ## Architecture
 
-![Local-first architecture: browser, loopback HTTP API, rules engine, SQLite, read-only findings and optional local model](docs/images/architecture.png)
+![Local-first architecture diagram](docs/images/architecture.png)
 
-| Component | Implementation |
-| --- | --- |
-| Interface | Original HTML/CSS/JavaScript, responsive stylesheet |
-| API | Python loopback HTTP JSON endpoints |
-| Rules | Deterministic validation, state transitions, graph traversal and findings |
-| Specialist review | Read-only operations and governance reports, evidence IDs and structured findings |
-| Storage | Single local SQLite database; operational audit history |
-| AI | Optional local model explanation with explicit opt-in, no model tools |
-| Development | Python unittest, Node syntax check, optional real Chromium smoke test |
+```mermaid
+flowchart LR
+    U[Browser] --> H[Local HTTP API]
+    H --> R[Role and session checks]
+    R --> P[Workflow and CAB policy]
+    R --> I[Knowledge and specialist reviews]
+    P --> D[(SQLite records and audit)]
+    I --> D
+    I -. explicit consent .-> M[Optional loopback model]
+    I --> A[Evidence and advisory report]
+    A --> U
+    classDef user fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef gov fill:#d1fae5,stroke:#059669,color:#064e3b
+    classDef ai fill:#ede9fe,stroke:#7c3aed,color:#2e1065
+    class U,H user
+    class R,P,D gov
+    class I,M,A ai
+```
 
-The browser does not load a CDN, remote UI libraries or model weights. Data is stored locally in plaintext. The server is intentionally a single-instance, loopback-only workspace. See [SECURITY.md](SECURITY.md) before running.
+| Layer | Components |
+| :--- | :--- |
+| Application | `app.py`, browser UI under `web/` |
+| Operational engine | `engine.py`, `ops.py`, `governance.py` |
+| Governance and intelligence | `governance_next.py`, `intelligence.py`, `service_levels.py` |
+| Security | `auth.py`, role-aware HTTP routes |
+| Verification | `test_*.py`, `browser_smoke.py`, `browser_next.py`, GitHub Actions |
+| Deployment | `Dockerfile`, [REST API guide](docs/API.md), [local deployment guide](docs/DEPLOYMENT.md) |
 
-## Project maturity and roadmap
+## Quality and testing
 
-| Available now | In development / planned |
-| --- | --- |
-| Typed registers, controls, published catalogue and request submission | Full service desk, routing, fulfillment workflows and notifications |
-| Linked scope, CMDB import preview/commit, local manifest registry | Live inventory discovery, reconciliation, external connectors, versioned API |
-| Rule-based advisers, cited retrieval, bounded read-only agent plans | Evaluated model-based retrieval, permissioned tools, approval queue for agent actions, MCP |
-| Local SQLite demo and protected five-role accounts | SSO, tenant isolation, encryption, hardened remote deployment |
-| Due-date cohort, fixed-offset work calendar, correlation and RCA evidence | Contractual SLA pause/exclusion, DST, calibrated risk models |
-| Advisory delivery and asset/CI checks, configurable evidence gates and CAB | Verified evidence, full release/deployment workflow, reconciliation and impact |
-
-The [2027 roadmap](ROADMAP.md) defines acceptance criteria and proposed business-value metrics. We welcome specific use cases and reproducible issues instead of promising unmeasured savings.
-
-## Development and verification
+The independently verified source release at [commit c84a6cf](https://github.com/Sureshmohanr/-open-itsm-toolkit/commit/c84a6cf7d933a2f59b34a14b72f74555a479ebde) passed **244 Studio tests plus 7 separate toolkit tests (251 total)**, real desktop/mobile Chromium and Linux non-root container smoke. The 244 Studio tests can be run from the application directory; the 7 toolkit tests run from the repository root.
 
 ```bash
-python -m unittest -v
+python -m unittest discover -v
 python -m compileall -q .
 node --check web/app.js
 ```
 
-Optional browser acceptance test for contributors (requires Playwright and its Chromium download):
+Browser acceptance additionally requires Playwright and an installed Chromium browser; CI installs them. See [test report](TEST_REPORT.md), [raw test output](TEST_RESULTS.txt) and [multidisciplinary release assurance](RELEASE_ASSURANCE.md). See the current workflow status above for subsequent commits.
 
-```bash
-python -m pip install playwright
-python -m playwright install chromium
-python browser_smoke.py
-```
+## Roadmap
 
-See [test report](TEST_REPORT.md), [local test output](TEST_RESULTS.txt) and [GitHub Actions](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions). Runtime dependencies remain standard-library only.
+| Stage | Direction |
+| :--- | :--- |
+| 🟢 Working foundations | Typed service records, local roles, structured reviews, CAB, chatbot, agents, service portal, CMDB import |
+| 🟡 Next | Expanded request fulfillment, service-level clock policies, evaluated grounded AI, improved accessibility, inventory reconciliation |
+| 🔵 Future | External connectors, live discovery, calibrated analytics, SSO, tenant isolation and hardened deployment |
 
-## Contribute
+The [2027 roadmap](ROADMAP.md) includes acceptance criteria and suggested value measurements. Contributions addressing specific reproducible gaps are welcome. See the [detailed user guide](docs/USER_GUIDE.md) for step-by-step operational workflows.
 
-New contributors are welcome. Start with [contributor guidance](https://github.com/Sureshmohanr/-open-itsm-toolkit/blob/main/CONTRIBUTING.md) or a small test, documentation or issue reproduction. To propose a feature, describe the operational problem, expected behavior, synthetic example and acceptance tests. See [the capability roadmap](ROADMAP.md) for prioritized work.
+## Support this project
 
-- [Report a bug or suggest a feature](https://github.com/Sureshmohanr/-open-itsm-toolkit/issues)
-- [Code of conduct](https://github.com/Sureshmohanr/-open-itsm-toolkit/blob/main/CODE_OF_CONDUCT.md)
-- [Security policy](SECURITY.md). Report sensitive vulnerabilities privately.
-- [Companion ITSM governance skill](https://github.com/Sureshmohanr/-open-itsm-toolkit/blob/main/skills/itsm-governance/SKILL.md)
+![Original contribution infographic: try the demo, report issues, improve the project and share with peers](docs/images/community-map-v020.png)
 
-Maintained by **[Suresh Mohan](https://github.com/Sureshmohanr)**. Source and independently authored images are included under the [MIT license](LICENSE). No third-party product code, proprietary material, employer-owned information or confidential customer data. This repository is not an official ITIL publication or certified product.
+**Let's build a better evidence-driven service operations workbench together.** You don't have to be a programmer to make a useful contribution.
+
+| How to help | Your next step |
+| :--- | :--- |
+| ⭐ Support discovery | Star the repository if it helps you, or share it with an ITSM or developer colleague. |
+| 🧪 Try and give feedback | Run the fictional demo and tell us what worked or what needs improvement. |
+| 🐛 Report a bug | Include reproducible steps, expected behavior and a synthetic example. |
+| 📝 Contribute expertise | Improve an ITSM scenario, review criterion, accessibility or documentation. |
+| 💻 Contribute code | Pick a bounded feature, add tests and submit a focused pull request. |
+
+[Open an issue](https://github.com/Sureshmohanr/-open-itsm-toolkit/issues/new) · [Contributor guide](../../CONTRIBUTING.md) · [Community guide](docs/COMMUNITY.md) · [Roadmap](ROADMAP.md) · [Code of conduct](../../CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md)
+
+Never share employer-owned code, customer records, credentials or confidential information. Only original contributions and fictional examples are welcome.
+
+Created and maintained by **[Suresh Mohan](https://github.com/Sureshmohanr)**. Independent project, not affiliated with any commercial ITSM vendor or ITIL certification body. Source and original illustrations are provided under the [MIT license](LICENSE).

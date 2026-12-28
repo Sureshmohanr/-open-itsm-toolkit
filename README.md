@@ -8,6 +8,16 @@ This repository is maintained by Suresh Mohan. It combines a local service opera
 
 [![Tests](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/workflows/test.yml/badge.svg)](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/workflows/test.yml)
 
+## The problem we are solving
+
+Service operations teams often have to piece together tickets, change windows, asset context and knowledge before they can decide what requires attention. This toolkit explores how transparent review rules and source-backed assistance can make that process easier to inspect, without requiring a paid AI API.
+
+![Collect linked context, review evidence and decide with human accountability](apps/service-ops-studio/docs/images/value-map-v020.png)
+
+**Who can benefit?** Service delivery leads, incident and problem managers, change and release reviewers, asset and configuration managers, AI developers and ITSM learners.
+
+[See the target audiences](apps/service-ops-studio/README.md#who-is-it-for) · [Explore four practical use cases](apps/service-ops-studio/docs/USE_CASES.md)
+
 ## Explore the projects
 
 | Project | What to expect | Start here |
@@ -36,9 +46,9 @@ Open http://127.0.0.1:8765 on the same computer. Python 3.10+; no API key, cloud
 
 ![Actual cited local chatbot screen](apps/service-ops-studio/docs/images/studio-chatbot-v020.jpg)
 
-[Agent workspace and service portal screenshots](apps/service-ops-studio/README.md#actual-screenshots-from-the-verified-chromium-run) · [Protected local deployment](apps/service-ops-studio/docs/DEPLOYMENT.md) · [API and role boundaries](apps/service-ops-studio/docs/API.md)
+[Agent workspace and service portal screenshots](apps/service-ops-studio/README.md#product-tour) · [Protected local deployment](apps/service-ops-studio/docs/DEPLOYMENT.md) · [API and role boundaries](apps/service-ops-studio/docs/API.md)
 
-[Explore Studio's architecture, features and walkthrough](apps/service-ops-studio/README.md) · [Specialist review center](apps/service-ops-studio/README.md#specialist-review-center) · [Roadmap](apps/service-ops-studio/ROADMAP.md) · [Validation](apps/service-ops-studio/TEST_REPORT.md)
+[Explore Studio's architecture, features and walkthrough](apps/service-ops-studio/README.md) · [Specialist review center](apps/service-ops-studio/README.md#capabilities) · [Roadmap](apps/service-ops-studio/ROADMAP.md) · [Validation](apps/service-ops-studio/TEST_REPORT.md)
 
 ## Python metric utilities
 
@@ -54,6 +64,14 @@ print(change_success_rate(8, 10))        # 80.0
 ```
 
 Impact, urgency and risk inputs use 1=low, 2=medium, 3=high. Incident priority combines scores 2–3 P4, 4 P3, 5 P2, 6 P1. Change risk is illustrative, with equally weighted factors (3–4 low, 5–7 medium, 8–9 high; reversibility risk 3 is hardest to reverse). SLA measures elapsed minutes, not business calendars or contractual exclusions. Change success rate is successful completed changes / all completed changes × 100; zero denominator returns None. Validate any rule against your own authorized processes before use.
+
+## Support the project
+
+![Four ways to support: try, report, improve and share](apps/service-ops-studio/docs/images/community-map-v020.png)
+
+If you find this repository useful, please consider starring it, sharing it with an ITSM colleague, trying a synthetic use case, reporting a reproducible issue or submitting an original contribution. Practitioners and non-coders are equally welcome.
+
+[Community guide](apps/service-ops-studio/docs/COMMUNITY.md) · [Report an issue or suggest an improvement](https://github.com/Sureshmohanr/-open-itsm-toolkit/issues/new)
 
 ## Quality and participation
 
