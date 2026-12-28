@@ -14,6 +14,12 @@ ServiceOps Studio is an independent, MIT-licensed, local-first IT service operat
 
 > **Start here:** This is a working, single-user demonstration for fictional or synthetic data, not a production ITSM replacement. No sign-up, API key or cloud service is required. Optional local AI explanation is separate from the rule engine. No AI can approve or execute operational changes.
 
+## See the workspace
+
+![Actual seeded operations overview showing 26 fictional records, one overdue item, one critical item and two blocked changes](docs/images/studio-overview.jpg)
+
+*Actual screenshot from the Chromium validation run using synthetic demo data. Counts are examples, not customer outcomes.*
+
 ## Why this project exists
 
 Good service governance requires more than creating tickets. A change may have incomplete recovery evidence, dependencies across services, overlapping work or an active freeze. An incident may not have a named owner or an overdue action may get lost in a queue.

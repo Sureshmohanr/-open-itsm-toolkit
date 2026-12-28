@@ -28,7 +28,9 @@ python app.py --seed
 
 Open http://127.0.0.1:8765 on the same computer. Python 3.10+; no API key, cloud service or third-party runtime libraries required.
 
-![Change assurance workflow](apps/service-ops-studio/docs/images/change-assurance.png)
+![Actual operations overview populated with fictional examples](apps/service-ops-studio/docs/images/studio-overview.jpg)
+
+*Actual application screenshot using synthetic demo records.*
 
 [Explore Studio's architecture, features and walkthrough](apps/service-ops-studio/README.md) · [Roadmap](apps/service-ops-studio/ROADMAP.md) · [Validation](apps/service-ops-studio/TEST_REPORT.md)
 

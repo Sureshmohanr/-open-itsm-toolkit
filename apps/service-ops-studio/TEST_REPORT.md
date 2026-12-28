@@ -10,7 +10,11 @@ The server is still loopback-only, a single-user prototype. These are not a comp
 
 ## Browser acceptance
 
-A real Playwright Chromium smoke script is supplied as browser_smoke.py. It covers actual desktop and mobile UI interaction, XSS-like input displayed as text, create/edit, transition, link/unlink, filtered export, calendar, readiness, adviser and audit. The local environment lacked Chromium; the attempted browser download was blocked by HTTP 403. Local real-browser execution was therefore unavailable. Follow the GitHub Actions results for hosted validation.
+A real Playwright Chromium smoke script is supplied as browser_smoke.py. It covers actual desktop and mobile UI interaction, XSS-like input displayed as text, create/edit, transition, link/unlink, filtered export, calendar, readiness, adviser and audit. The local environment lacked Chromium; the attempted browser download was blocked by HTTP 403. Local real-browser execution was therefore unavailable. The GitHub-hosted Chromium test on the validation branch completed successfully before promotion; the job log explicitly confirms desktop/mobile workflow, XSS text rendering, edit, transition, link/unlink, filter/export, calendar, readiness, adviser and audit. The original application screenshot in docs/images/studio-overview.jpg was captured from the second passing validation run.
+
+- [First validation run (unit/API and Chromium)](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/runs/52243936194)
+- [Second validation run (actual synthetic-data screenshot captured)](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/runs/52244201850)
+- Targeted static checks on runtime code: no dynamic execution or browser HTML-insertion primitives detected; README relative links and image integrity verified. Not a full SAST or penetration test.
 
 ## Remaining validation
 
