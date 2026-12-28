@@ -27,7 +27,7 @@ These are engineering and simulated domain-review roles, not real organizational
 | D04 | Malformed HTTP targets or database errors could escape normal GET handling. | Validate origin-form targets and decimal IDs; controlled error handling. | Malformed route and failure tests |
 | D05 | Dropped client could produce misleading server traceback after successful processing. | Handle disconnects and timeout during response. | Connection-reset response tests |
 | D06 | Optional model request could exceed intended bounded workload. | 128 KiB encoded payload limit; retain 64 KiB response limit and local-only endpoint. | Mocked model payload and response boundary tests |
-| D07 | Initial browser validation could not target the review scope selector by its exact accessible name. | Explicit accessible names on shared form controls, preserving visible labels. | Hosted browser retry required |
+| D07 | Initial browser validation could not target the review scope selector by its exact accessible name. | Explicit accessible names on shared form controls, preserving visible labels. | Hosted browser retry passed ([run](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/runs/52250118782)) |
 | I01 | Declared incident priority had no evidence-based comparison. | Illustrative matrix and mismatch/major-review candidate; no automatic update. | All nine matrix cells, invalid inputs, scope |
 | I02 | Deadline counts lacked an explicit completed cohort and missing evidence handling. | Latest audited completion vs declared due, reopened status, explicit denominator; unmeasurable not inferred. | Boundary, missing evidence, reopen tests |
 | I03 | Incident similarity could be confused with causation. | Separate explicit links from normalized-title/component candidates and cite records. | Correlation and read-only checks |
@@ -45,6 +45,8 @@ D = reproducible code defect; I = enhancement/assurance gap. Tests are targeted 
 3. Run hosted desktop/mobile Chromium on validation branch, inspect output, correct failures.
 4. Verify original diagram and actual synthetic screenshots; no misleading claims or private data.
 5. Promote only the verified revision to main, using expected-head protection. GitHub Actions remains configured for regressions.
+
+Validation evidence: [initial browser failure](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/runs/52249682844); [corrected candidate, both hosted jobs passed](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/runs/52250118782). See the actual synthetic screenshots in the app README.
 
 ## Remaining product acceptance gates
 

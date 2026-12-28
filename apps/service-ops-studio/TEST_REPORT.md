@@ -17,7 +17,7 @@ Python compilation and Node syntax checks pass. Exact test output in TEST_RESULT
 
 ## Browser acceptance and visuals
 
-The Playwright Chromium test is expanded to exercise existing workflows plus the real specialist review API and UI: all-record and selected-record review, export, filtering, evidence expansion, source navigation, structured incident fields, and desktop/mobile viewport overflow. Local Chromium executable is unavailable; hosted GitHub Actions validation is used before promoting main. The validation run result is recorded alongside the final release.
+The Playwright Chromium test is expanded to exercise existing workflows plus the real specialist review API and UI: all-record and selected-record review, export, filtering, evidence expansion, source navigation, structured incident fields, and desktop/mobile viewport overflow. Local Chromium executable is unavailable; hosted GitHub Actions validation is used before promoting main. The first hosted run caught an accessible-name issue in the review scope select control ([initial run](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/runs/52249682844)). Explicit accessible names were added to the shared form-label helper. The [second hosted run](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/runs/52250118782) passed the unittest and real Chromium desktop/mobile jobs. The browser run also generated three 1440 × 900 screenshots of the actual synthetic demo; the images were verified and added to the README. The temporary screenshot-log export was removed from the final workflow; no application or customer data is transferred.
 
 ## Limits
 

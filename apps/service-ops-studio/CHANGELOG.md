@@ -7,7 +7,7 @@
 - Integrated Review center with source navigation, filtering, evidence details and structured JSON export; compact overview and priority/module record filters.
 - Fixed concurrent precondition/write races, partial demo seeding, ambiguous request headers and duplicate JSON keys, malformed routes, noisy client disconnect handling, and unbounded model request input.
 - Added optional structured incident/problem evidence fields; existing record schema remains compatible. All adviser findings remain read-only.
-- 137 local regression tests passed, plus expanded real-browser smoke-test workflow. See TEST_REPORT.md for current validation and remaining limits.
+- 137 local regression tests passed and the hosted Chromium desktop/mobile acceptance passed after fixing the accessible-name issue found by the initial run. Added three actual synthetic demo screenshots and an original review workflow diagram. See TEST_REPORT.md for current validation and remaining limits.
 
 ## 0.1.1 — 2026-12-28
 

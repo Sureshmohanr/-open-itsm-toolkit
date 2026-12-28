@@ -28,7 +28,7 @@ python app.py --seed
 
 Open http://127.0.0.1:8765 on the same computer. Python 3.10+; no API key, cloud service or third-party runtime libraries required.
 
-![Actual operations overview populated with fictional examples](apps/service-ops-studio/docs/images/studio-overview.jpg)
+![Actual operations overview populated with fictional examples](apps/service-ops-studio/docs/images/studio-overview-v012.jpg)
 
 *Actual application screenshot using synthetic demo records.*
 

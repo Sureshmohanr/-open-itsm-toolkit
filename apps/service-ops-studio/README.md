@@ -16,7 +16,7 @@ ServiceOps Studio is an independent, MIT-licensed, local-first IT service operat
 
 ## See the workspace
 
-![Actual seeded operations overview showing 26 fictional records, one overdue item, one critical item and two blocked changes](docs/images/studio-overview.jpg)
+![Actual seeded operations overview showing 26 fictional records, one overdue item, one critical item and two blocked changes](docs/images/studio-overview-v012.jpg)
 
 *Actual screenshot from the Chromium validation run using synthetic demo data. Counts are examples, not customer outcomes.*
 
@@ -91,6 +91,12 @@ Two independent, read-only review engines provide structured evidence gaps, sugg
 | Change assurance | Declared class guidance, incident restoration context, existing readiness and calendar blockers, prerequisite cycles and unfinished dependencies. |
 | Release, deployment and project | Declared evidence, planned boundaries, explicit prerequisites versus loose associations, unfinished prerequisites and linked changes with existing engine blockers. |
 | IT asset and configuration | Duplicate normalized asset tags, missing lifecycle/configuration fields and directional downstream service paths. |
+
+**Actual application screens (fictional data only):**
+
+![Operations review highlighting evidence gaps and suggested actions for a fictional incident](docs/images/studio-operations-review.jpg)
+
+![Governance review showing declared readiness gaps for a fictional change](docs/images/studio-governance-review.jpg)
 
 **How to use:** Open Review center, select a review area and optional record, run the review, filter by name or evidence gap, expand evidence details, open cited source records, or export the structured JSON. The operations review is scoped to incidents, requests and problems; the portfolio measurements are available for all supported records. Governance review covers changes, releases, deployments, projects, assets and CIs.
 
