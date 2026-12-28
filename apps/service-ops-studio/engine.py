@@ -8,7 +8,7 @@ from contextlib import contextmanager
 
 MODULES = {
  "incident": ("Incident", "Symptoms|Workaround|Resolution|Impact level|Urgency level|Impact evidence|Restoration validation"),
- "request": ("Service request", "Catalog item|Fulfillment plan|Acceptance"),
+ "request": ("Service request", "Catalog item|Fulfillment plan|Acceptance|Requester"),
  "problem": ("Problem", "Root cause|Known error|Permanent fix|RCA evidence|Corrective action owner|Effectiveness validation"),
  "change": ("Change", "Business justification|Test evidence|Implementation plan|Rollback plan|Validation plan|Recovery deadline|Review reference"),
  "release": ("Release", "Release scope|Dependency plan|Acceptance"),
@@ -34,7 +34,7 @@ MODULES = {
  "freeze": ("Change freeze", "Scope|Reason|Exception authority")
 }
 STATES = ("open","review","approved","in_progress","resolved","closed")
-NEXT = {"open":["review"], "review":["open","approved"], "approved":["review","in_progress"], "in_progress":["review","resolved"], "resolved":["in_progress","closed"], "closed":["open"]}
+NEXT = {"open":["review"], "review":["open","approved"], "approved":["review","in_progress"], "in_progress":["review","resolved"], "resolved":["in_progress","review","closed"], "closed":["open"]}
 PRI = ("P1","P2","P3","P4")
 CONTROLS = MODULES["change"][1].split("|")
 CHANGE_OPTIONAL = ["Proposed change class","Restoration evidence","Time constraint"]
@@ -309,6 +309,9 @@ def _seed_records(db):
     ci=create("ci","Example payment simulator",fields={"CI class":"Application","Criticality":"High","Environment":"Sandbox"})
     svc=create("service","Example customer portal",fields={"Service offering":"Sandbox web portal","Service owner":"Demo","Service target":"99% demo target"})
     link(db,svc,ci,"depends_on")
+    # A synthetic published catalogue offering, not a production service.
+    for target in ("review","approved"):
+        transition(db,svc,target,get(db,svc)["version"],"Publish fictional catalogue offering")
     incident=create("incident","Demo portal timeout","P1",due=iso(now()-timedelta(hours=2)),fields={"Symptoms":"Synthetic request latency","Impact level":"high","Urgency level":"high"})
     link(db,incident,ci,"related_to")
     start=now()+timedelta(days=2); end=start+timedelta(hours=2)
@@ -316,7 +319,10 @@ def _seed_records(db):
     link(db,ch,ci,"affects")
     conflict=create("change","Concurrent simulator maintenance",start=iso(start+timedelta(minutes=30)),end=iso(end+timedelta(hours=1)))
     link(db,conflict,ci,"affects")
-    create("knowledge","Troubleshoot demo timeout",fields={"Audience":"Training users","Article":"Check synthetic health endpoint and review mock logs."})
+    knowledge=create("knowledge","Troubleshoot demo timeout",fields={"Audience":"Training users","Article":"For demo portal timeout, check the synthetic health endpoint and review mock logs."})
+    for target in ("review","approved"):
+        transition(db,knowledge,target,get(db,knowledge)["version"],"Publish fictional knowledge article")
+    link(db,knowledge,incident,"related_to")
     problem=create("problem","Investigate recurring portal timeouts",fields={"Known error":"Demo timeout pattern"})
     link(db,problem,incident,"related_to")
     link(db,problem,ci,"related_to")

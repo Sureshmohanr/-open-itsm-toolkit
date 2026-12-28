@@ -1,4 +1,21 @@
-# Multidisciplinary release assurance · v0.1.2
+# Multidisciplinary release assurance
+
+## v0.2.0 candidate
+
+Three independent specialist workstreams: governance/CMDB/change delivery; service operations/knowledge/agents; QA/authentication/security. Integration owns UI, HTTP, SLA calendar, packaging and release gates.
+
+| Finding | Resolution |
+|---|---|
+| Stale CAB vote could target a newer request after context change | Monotonically versioned CAB request across reviews; CAS and distinct reviewer checks. |
+| Protected request fields could throw an uncaught type error | Explicit dictionary validation before requester check. |
+| Old portal confirmation could submit edited text during re-preview | Invalidate old preview immediately, capture immutable text, compare before confirmation. |
+| Portal submission receipt vanished on refresh | Persistent status message after refresh. |
+| UI quorum and plugin example diverged from validation schema | Match quorum range and allowlisted capability. |
+| Unauthenticated read could bypass private workspace if reopened as demo | Persist protected DB marker and refuse downgrade. |
+
+Publication gate: local tests, independent HTTP/role tests, hosted Chromium and container smoke, visual inspection and exact commit verification. No claim of all bugs eliminated or enterprise readiness.
+
+## Historical v0.1.2 assurance
 
 ## Scope and objective
 

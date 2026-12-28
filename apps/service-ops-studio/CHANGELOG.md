@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — 2026-12-28
+
+- Opt-in protected local workspace, five roles, session CSRF, no default credentials and persistent anti-downgrade database marker.
+- Configurable evidence gates, separate version-bound CAB votes, atomic CMDB import.
+- Cited local chatbot, six fixed advisory agent plans, published service catalogue and confirmed request submission.
+- Fixed-offset working-time service-level policy, warning/breach candidates and explainable operational risk signals.
+- Declarative integration manifests, REST documentation and non-root container packaging.
+- Independent specialist regression and actual HTTP/browser acceptance; see TEST_REPORT.md.
+
+
 ## 0.1.2 — 2026-12-28
 
 - Added record-scoped operations review: illustrative priority matrix, incident and problem evidence, explicit versus suggested correlation, and elapsed due-date cohort reporting.

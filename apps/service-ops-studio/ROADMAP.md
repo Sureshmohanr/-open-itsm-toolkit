@@ -19,11 +19,15 @@ The product direction is evidence-driven service governance, explainable operati
 | Experience | Responsive web stylesheet, rule-driven forms | Accessibility and device UAT, role-specific workspaces, self-service, localization, keyboard tests |
 | Platform | Single-user loopback Python/SQLite | Multi-user API service, PostgreSQL with migrations, tenant isolation, RBAC, backup/restore, encryption, rate limiting, observability, load tests, HA and hardened deployment |
 
+## Delivered experimental foundations in v0.2.0
+
+Five local roles and session controls, configurable evidence/CAB policy, cited chatbot, fixed advisory agents, published catalogue/request submission, bounded CMDB imports, fixed-offset working calendar, risk signals, declarative manifests, local REST documentation and container packaging. These are foundational, not full enterprise implementations. The roadmap below refers to expanding and hardening those capabilities.
+
 ## 2027 milestones
 
 - **Q1: usable governance pilot.** Validate browser UAT, evidence requirements, data model, metrics, workflows, accessible UI and independent public contributors. Add migrations and automated UI tests. Pilot with 5 fictional workflows. No confidential data.
-- **Q2: service operations depth.** Add role-based authorization, request catalog/forms, business-hour SLAs, inventory import, CMDB graph, configurable change policies, knowledge lifecycle and release controls. Verify each role boundary and import failure.
-- **Q3: safe intelligence.** Grounded search with scoped sources, alert/incident clustering, cost/performance metrics, model evaluation set with known answers and injection adversarial cases, permissioned tool registry, review queue. Introduce versioned integrations only after auth is ready.
+- **Q2: service operations depth.** Expand local access control, catalog/forms, business-calendar SLA policies, import reconciliation, CMDB graph, configurable change policies, knowledge lifecycle and release controls. Verify each role boundary and import failure.
+- **Q3: safe intelligence.** Evaluate and expand grounded search with scoped sources, alert/incident clustering, cost/performance metrics, model evaluation set with known answers and injection adversarial cases, permissioned tool registry, review queue. Introduce versioned integrations only after auth is ready.
 - **Q4: deployment readiness.** PostgreSQL migration, SSO, tenant isolation, external immutable logs, backups and restoration drills, monitoring, OWASP review, independent penetration test, capacity benchmarks and governance documentation. Publish measured outcomes.
 
 ## Proposed value metrics

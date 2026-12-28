@@ -14,8 +14,8 @@ jobs:
       - name: ServiceOps Studio tests
         working-directory: apps/service-ops-studio
         run: |
-          python -m unittest -v
-          python -m py_compile app.py engine.py ops.py governance.py test_studio.py test_quality.py test_ops.py test_governance.py test_review_api.py browser_smoke.py
+          python -m unittest discover -v
+          python -m compileall -q .
           node --check web/app.js
   browser:
     runs-on: ubuntu-latest
@@ -31,4 +31,36 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Real Chromium desktop and mobile smoke
         working-directory: apps/service-ops-studio
-        run: python browser_smoke.py
+        env:
+          STUDIO_SCREENSHOT_DIR: ${{ runner.temp }}/studio-v020-captures
+        run: python browser_smoke.py && python browser_next.py
+      - name: Export synthetic screenshots for validation review
+        if: success()
+        run: |
+          python - <<'PYTHON'
+          import base64, os
+          from pathlib import Path
+          for path in sorted((Path(os.environ["RUNNER_TEMP"])/"studio-v020-captures").glob("studio-*-v020.jpg")):
+              raw=path.read_bytes()
+              data=base64.b64encode(raw).decode()
+              for i,offset in enumerate(range(0,len(data),800)):
+                  print(f"STUDIO_IMAGE_{path.stem}_{i:04d}:{data[offset:offset+800]}")
+              print(f"STUDIO_IMAGE_END_{path.stem}:{len(raw)}")
+          PYTHON
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run local demo container
+        working-directory: apps/service-ops-studio
+        run: |
+          docker build -t studio-ci .
+          docker run --rm -d --name studio-ci --network host studio-ci --seed --port 18765
+          trap 'docker stop studio-ci || true' EXIT
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:18765/api/session; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:18765/api/state | python -c 'import json,sys; data=json.load(sys.stdin); assert data["metrics"]["total"]>=25 and data["role"]=="demo"'
+          test "$(docker exec studio-ci id -u)" = "10001"

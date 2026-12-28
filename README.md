@@ -12,7 +12,7 @@ This repository is maintained by Suresh Mohan. It combines a local service opera
 
 | Project | What to expect | Start here |
 | --- | --- | --- |
-| **ServiceOps Studio** | Local workspace with 25 typed registers, change readiness, freeze checks, dependency impact, calendar, 12 deterministic advisers, operations and governance review engines, and optional local AI. | [Quick start and visual guide](apps/service-ops-studio/README.md) |
+| **ServiceOps Studio** | Local workspace with 25 typed registers, change readiness, freeze checks, dependency impact, calendar, 12 deterministic advisers, operations and governance review engines, protected local roles, CAB votes, cited chatbot, read-only agent plans, service portal, working-hours targets, CMDB import and optional local AI. | [Quick start and visual guide](apps/service-ops-studio/README.md) |
 | **ITSM Toolkit** | Dependency-free Python utilities for incident priority, change-risk examples, elapsed SLA checks and change success rates. | [Python usage](#python-metric-utilities) |
 | **ITSM Governance skill** | Independent ITIL 4-aligned operational guidance across all 34 practices, with playbooks, metrics and assurance references. | [Skill instructions](skills/itsm-governance/SKILL.md) |
 

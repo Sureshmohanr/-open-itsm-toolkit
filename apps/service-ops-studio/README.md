@@ -8,11 +8,23 @@ ServiceOps Studio is an independent, MIT-licensed, local-first IT service operat
 
 [Quick start](#quick-start) · [Try a real workflow](#try-a-real-workflow) · [Capabilities](#what-you-can-do-today) · [Specialist review center](#specialist-review-center) · [Architecture](#architecture) · [Roadmap](ROADMAP.md) · [Contribute](#contribute)
 
-**v0.1.2 · 25 record types · 12 deterministic advisers · 2 specialist review engines · Python standard library runtime · MIT**
+**v0.2.0 · 25 record types · 12 deterministic advisers · 2 specialist review engines · Python standard library runtime · MIT**
 
 [![Repository tests](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/workflows/test.yml/badge.svg)](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/workflows/test.yml)
 
-> **Start here:** This is a working, single-user demonstration for fictional or synthetic data, not a production ITSM replacement. No sign-up, API key or cloud service is required. Optional local AI explanation is separate from the rule engine. No AI can approve or execute operational changes.
+> **Start here:** This is a working local demonstration with optional protected multi-account mode for fictional or synthetic data, not a production ITSM replacement. No sign-up, API key or cloud service is required. Optional local AI explanation is separate from the rule engine. No AI can approve or execute operational changes.
+
+## v0.2.0 — protected local workspace and intelligent service operations
+
+- **Protected workspace:** administrator bootstrap, five roles, session isolation, CSRF and requester-only portal. Anonymous local demo remains available with a separate database.
+- **Workflow designer:** configure required evidence and CAB quorum; votes bound to record/version/context. Existing change controls remain mandatory.
+- **Grounded chatbot and agent coordinator:** retrieve published knowledge with citations and assemble fixed read-only specialist plans; optional local-model suggestions require consent.
+- **Service portal:** browse published offerings, preview and explicitly submit open requests; requester sees only own request status.
+- **CMDB/asset import:** validated bounded JSON import, preview digest, duplicate/reference/cycle checks, atomic commit. No live asset discovery.
+- **Service levels and risk:** working-hour calendar, declared targets, escalation candidates, transparent exposure scores and trend counts; not predictive AI or contractual SLA measurement.
+- **Integration and packaging:** local REST API, declarative manifest registry without execution, Dockerfile for Linux host-network deployment.
+
+See [API and role boundaries](docs/API.md), [local deployment](docs/DEPLOYMENT.md), [security](SECURITY.md) and [release assurance](RELEASE_ASSURANCE.md). This remains an experimental local-first project, not a full enterprise ITSM replacement.
 
 ## See the workspace
 
@@ -145,18 +157,18 @@ Explicitly opt in in the advisers view before sharing the generated findings wit
 | AI | Optional local model explanation with explicit opt-in, no model tools |
 | Development | Python unittest, Node syntax check, optional real Chromium smoke test |
 
-The browser does not load a CDN, remote UI libraries or model weights. Data is stored locally in plaintext. The server is intentionally single-user and loopback-only. See [SECURITY.md](SECURITY.md) before running.
+The browser does not load a CDN, remote UI libraries or model weights. Data is stored locally in plaintext. The server is intentionally a single-instance, loopback-only workspace. See [SECURITY.md](SECURITY.md) before running.
 
 ## Project maturity and roadmap
 
 | Available now | In development / planned |
 | --- | --- |
-| Typed registers and controlled transitions | Full service desk, request catalog, routing, SLA calendars |
-| Linked scope and calendar checks | Inventory discovery, reconciliation, integrations, versioned API |
-| Rule-based advisers | Evaluated retrieval, permission-aware tools, approval queue, MCP |
-| Local SQLite demonstration | Multi-user identity, RBAC, SSO, tenant isolation, hardened deployment |
-| Due-date cohort measurement, incident correlation and RCA evidence | Contractual business-hour SLAs, calibrated analytics and validated risk models |
-| Advisory delivery and asset/CI checks | Enforced role-specific release gates, inventory reconciliation and verified impact |
+| Typed registers, controls, published catalogue and request submission | Full service desk, routing, fulfillment workflows and notifications |
+| Linked scope, CMDB import preview/commit, local manifest registry | Live inventory discovery, reconciliation, external connectors, versioned API |
+| Rule-based advisers, cited retrieval, bounded read-only agent plans | Evaluated model-based retrieval, permissioned tools, approval queue for agent actions, MCP |
+| Local SQLite demo and protected five-role accounts | SSO, tenant isolation, encryption, hardened remote deployment |
+| Due-date cohort, fixed-offset work calendar, correlation and RCA evidence | Contractual SLA pause/exclusion, DST, calibrated risk models |
+| Advisory delivery and asset/CI checks, configurable evidence gates and CAB | Verified evidence, full release/deployment workflow, reconciliation and impact |
 
 The [2027 roadmap](ROADMAP.md) defines acceptance criteria and proposed business-value metrics. We welcome specific use cases and reproducible issues instead of promising unmeasured savings.
 
@@ -164,7 +176,7 @@ The [2027 roadmap](ROADMAP.md) defines acceptance criteria and proposed business
 
 ```bash
 python -m unittest -v
-python -m py_compile app.py engine.py ops.py governance.py test_studio.py test_ops.py test_governance.py test_quality.py test_review_api.py browser_smoke.py
+python -m compileall -q .
 node --check web/app.js
 ```
 
