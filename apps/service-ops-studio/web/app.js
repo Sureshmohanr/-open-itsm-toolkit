@@ -9,7 +9,7 @@ const clear=()=>$("message").textContent="";
 async function api(path,data){const opts=data===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-Studio-Token":state.token},body:JSON.stringify(data)};const response=await fetch(path,opts);const obj=await response.json();if(!response.ok)throw Error(obj.error||"Request failed");return obj}
 async function refresh(){state=await api("/api/state");$("new").disabled=false;render()}
 const panel=(title,...children)=>append(el("section",undefined,"panel"),el("h2",title),...children);
-const label=(name,input)=>append(el("label",name),input);
+const label=(name,input)=>{input.setAttribute("aria-label",name);return append(el("label",name),input)};
 const select=(values,chosen)=>{const s=el("select");for(const [v,t] of values){const o=el("option",t);o.value=v;s.append(o)}if(chosen!==undefined)s.value=chosen;return s};
 const input=(value="",type="text")=>{const x=el("input");x.type=type;x.value=value;return x};
 const area=(value="")=>{const x=el("textarea");x.value=value;return x};

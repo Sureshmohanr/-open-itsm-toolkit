@@ -28,6 +28,7 @@ def run():
             with sync_playwright() as p:
                 browser=p.chromium.launch(headless=True)
                 page=browser.new_page(viewport={"width":1440,"height":900},accept_downloads=True)
+                page.set_default_timeout(10000)
                 errors=[];external=[]
                 page.on("pageerror",lambda e:errors.append(str(e)))
                 page.on("request",lambda req:external.append(req.url) if not req.url.startswith(base+"/") and not req.url.startswith("blob:") else None)
