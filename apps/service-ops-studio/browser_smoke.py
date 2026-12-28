@@ -2,10 +2,17 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
-import socket, subprocess, sys, time
+import socket, subprocess, sys, time, os
 from playwright.sync_api import sync_playwright, expect
 
 ROOT=Path(__file__).resolve().parent
+def capture(page,name):
+    # Only the synthetic test data is captured; off by default.
+    destination=os.getenv("STUDIO_SCREENSHOT_DIR")
+    if destination:
+        directory=Path(destination);directory.mkdir(parents=True,exist_ok=True)
+        page.screenshot(path=str(directory/(name+".jpg")),type="jpeg",quality=70,full_page=False)
+
 def run():
     with TemporaryDirectory() as tmp:
         with socket.socket() as s:
@@ -27,11 +34,44 @@ def run():
                 page.goto(base+"/")
                 expect(page.get_by_role("heading",name="Operations overview")).to_be_visible()
                 expect(page.get_by_text("Blocked changes",exact=True)).to_be_visible()
+                capture(page,"studio-overview-v012")
+                # Integrated specialist review with real API calls and report export.
+                page.get_by_role("button",name="Review center",exact=True).click()
+                expect(page.get_by_role("heading",name="Specialist reviews")).to_be_visible()
+                page.get_by_role("button",name="Run review",exact=True).click()
+                expect(page.locator(".review-card").first).to_be_visible()
+                expect(page.get_by_role("heading",name="#3 · Demo portal timeout")).to_be_visible()
+                capture(page,"studio-operations-review")
+                page.get_by_label("Review scope",exact=True).select_option("3")
+                page.get_by_role("button",name="Run review",exact=True).click()
+                expect(page.locator(".review-card")).to_have_count(1)
+                page.get_by_text("Evidence details",exact=True).click()
+                expect(page.get_by_text("Priority advice",exact=False).first).to_be_visible()
+                with page.expect_download() as review_download:
+                    page.get_by_role("button",name="Export review JSON").click()
+                assert review_download.value.suggested_filename=="specialist-review.json"
+                page.get_by_role("textbox",name="Filter review findings").fill("no match here")
+                expect(page.get_by_text("No matching records in this scope.")).to_be_visible()
+                page.get_by_role("textbox",name="Filter review findings").fill("")
+                page.get_by_label("Review area",exact=True).select_option("governance")
+                page.get_by_label("Review scope",exact=True).select_option("4")
+                page.get_by_role("button",name="Run review",exact=True).click()
+                expect(page.get_by_role("heading",name="#4 · Upgrade demo simulator")).to_be_visible()
+                expect(page.get_by_role("heading",name="Evidence gaps")).to_be_visible()
+                capture(page,"studio-governance-review")
+                page.get_by_role("button",name="Open record",exact=True).click()
+                expect(page.get_by_role("heading",name="Record workspace")).to_be_visible()
+                page.get_by_role("button",name="Specialist review",exact=True).click()
+                expect(page.get_by_label("Review area",exact=True)).to_have_value("governance")
+                expect(page.get_by_label("Review scope",exact=True)).to_have_value("4")
+                page.get_by_role("button",name="Overview",exact=True).click()
                 # Real create, text-only rendering, and edit.
                 page.get_by_role("button",name="+ New record",exact=True).click()
                 title="<img src=x onerror=alert(1)> smoke incident"
                 page.get_by_label("Title",exact=True).fill(title)
                 page.get_by_label("Owner",exact=True).fill("Demo operator")
+                page.get_by_label("Impact level",exact=True).select_option("high")
+                page.get_by_label("Urgency level",exact=True).select_option("medium")
                 page.get_by_role("button",name="Save record").click()
                 expect(page.get_by_role("heading",name="Record workspace")).to_be_visible()
                 expect(page.get_by_role("heading",name=title,exact=False)).to_be_visible()
@@ -75,10 +115,14 @@ def run():
                 page.get_by_role("button",name="Overview",exact=True).click()
                 expect(page.get_by_role("heading",name="Operations overview")).to_be_visible()
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"),"Mobile page overflows"
+                page.get_by_role("button",name="Review center",exact=True).click()
+                page.get_by_role("button",name="Run review",exact=True).click()
+                expect(page.locator(".review-card").first).to_be_visible()
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"),"Mobile review overflows"
                 assert not errors,errors
                 assert not external,external
                 browser.close()
-            print("PASS: Real Chromium desktop/mobile workflow, XSS text rendering, edit, transition, link/unlink, filter/export, calendar, readiness, adviser and audit.")
+            print("PASS: Real Chromium desktop/mobile workflow, specialist review scopes, evidence details, review export/filter, XSS text rendering, edit, transition, link/unlink, record filter/export, calendar, readiness, adviser and audit.")
         finally:
             server.terminate()
             try: server.wait(timeout=5)

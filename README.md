@@ -12,7 +12,7 @@ This repository is maintained by Suresh Mohan. It combines a local service opera
 
 | Project | What to expect | Start here |
 | --- | --- | --- |
-| **ServiceOps Studio** | Local workspace with 25 typed registers, change readiness and freeze checks, dependency impact, calendar, exception dashboard, 12 deterministic advisers and optional local AI. | [Quick start and visual guide](apps/service-ops-studio/README.md) |
+| **ServiceOps Studio** | Local workspace with 25 typed registers, change readiness, freeze checks, dependency impact, calendar, 12 deterministic advisers, operations and governance review engines, and optional local AI. | [Quick start and visual guide](apps/service-ops-studio/README.md) |
 | **ITSM Toolkit** | Dependency-free Python utilities for incident priority, change-risk examples, elapsed SLA checks and change success rates. | [Python usage](#python-metric-utilities) |
 | **ITSM Governance skill** | Independent ITIL 4-aligned operational guidance across all 34 practices, with playbooks, metrics and assurance references. | [Skill instructions](skills/itsm-governance/SKILL.md) |
 
@@ -32,7 +32,7 @@ Open http://127.0.0.1:8765 on the same computer. Python 3.10+; no API key, cloud
 
 *Actual application screenshot using synthetic demo records.*
 
-[Explore Studio's architecture, features and walkthrough](apps/service-ops-studio/README.md) · [Roadmap](apps/service-ops-studio/ROADMAP.md) · [Validation](apps/service-ops-studio/TEST_REPORT.md)
+[Explore Studio's architecture, features and walkthrough](apps/service-ops-studio/README.md) · [Specialist review center](apps/service-ops-studio/README.md#specialist-review-center) · [Roadmap](apps/service-ops-studio/ROADMAP.md) · [Validation](apps/service-ops-studio/TEST_REPORT.md)
 
 ## Python metric utilities
 

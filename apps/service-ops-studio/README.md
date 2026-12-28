@@ -6,9 +6,9 @@
 
 ServiceOps Studio is an independent, MIT-licensed, local-first IT service operations workbench. It connects incident, change, asset, configuration and service records; surfaces incomplete evidence and schedule conflicts; and provides read-only specialist advice. Designed for service managers, ITSM practitioners, operational governance teams and developers exploring responsible AI.
 
-[Quick start](#quick-start) · [Try a real workflow](#try-a-real-workflow) · [Capabilities](#what-you-can-do-today) · [Architecture](#architecture) · [Roadmap](ROADMAP.md) · [Contribute](#contribute)
+[Quick start](#quick-start) · [Try a real workflow](#try-a-real-workflow) · [Capabilities](#what-you-can-do-today) · [Specialist review center](#specialist-review-center) · [Architecture](#architecture) · [Roadmap](ROADMAP.md) · [Contribute](#contribute)
 
-**v0.1.1 · 25 record types · 12 deterministic advisers · Python standard library runtime · MIT**
+**v0.1.2 · 25 record types · 12 deterministic advisers · 2 specialist review engines · Python standard library runtime · MIT**
 
 [![Repository tests](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/workflows/test.yml/badge.svg)](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/workflows/test.yml)
 
@@ -58,7 +58,8 @@ Open **http://127.0.0.1:8765**. To start an empty workspace on first run, omit `
 3. Open a change and choose **Check readiness**. The report explains missing/invalid evidence, overlaps, freezes and an attention score.
 4. Add or remove a relationship while the change is open or in review. Use an `affects` link to an asset, configuration item or service; trace downstream impact. Enter required evidence and valid timestamps, then resolve the overlap.
 5. Move the change to review and apply the next transition with a rationale. Approval and implementation transitions recheck the rules. Review the contents and authorization independently.
-6. Run a specialist adviser and export its findings. Inspect the operational audit history.
+6. Open **Review center**, choose Operations or Governance, select all supported records or one record, and run a review. Inspect source records and export the findings.
+7. Run a specialist adviser for keyword-based guidance. Inspect the operational audit history.
 
 The synthetic workspace intentionally contains incomplete data and conflicts. This is a teaching example, not an operational procedure or calibrated risk model.
 
@@ -75,6 +76,27 @@ The synthetic workspace intentionally contains incomplete data and conflicts. Th
 | Improvement and knowledge | Improvement, knowledge, project |
 
 All 25 types share create, view, search, controlled edit, status transitions, relationship management, rationale and JSON export. They are foundational typed registers, not full implementations of every ITSM practice.
+
+### Specialist review center
+
+![Specialist review center workflow: record evidence, operations and governance checks, findings and human validation](docs/images/specialist-review-flow.png)
+
+Two independent, read-only review engines provide structured evidence gaps, suggested actions and record IDs, with a record-scoped view and JSON export.
+
+| Review area | Implemented checks |
+| --- | --- |
+| Incident and major incident | Illustrative 3×3 impact/urgency matrix, recorded-priority mismatch, major-incident review candidate, restoration evidence and directly linked or similar incident candidates. |
+| Problem management | Declared RCA evidence, known error, correction and effectiveness gaps; directly linked incidents versus similarity candidates. |
+| Service operations | Active incident priority and assignment, repeated title groups, measured eligible incident/request due-date cohort, completed met/breached counts, active exceptions and unmeasurable records. |
+| Change assurance | Declared class guidance, incident restoration context, existing readiness and calendar blockers, prerequisite cycles and unfinished dependencies. |
+| Release, deployment and project | Declared evidence, planned boundaries, explicit prerequisites versus loose associations, unfinished prerequisites and linked changes with existing engine blockers. |
+| IT asset and configuration | Duplicate normalized asset tags, missing lifecycle/configuration fields and directional downstream service paths. |
+
+**How to use:** Open Review center, select a review area and optional record, run the review, filter by name or evidence gap, expand evidence details, open cited source records, or export the structured JSON. The operations review is scoped to incidents, requests and problems; the portfolio measurements are available for all supported records. Governance review covers changes, releases, deployments, projects, assets and CIs.
+
+Incident records accept optional impact/urgency (high, medium, low), impact evidence and restoration validation; problem records accept optional RCA evidence, corrective-action owner and effectiveness validation. The matrix and due-date measurements are illustrative, not organizational priority policy or contractual SLA. Correlation is not causation, and a clear checklist is not approval. The operations report returns up to 50 prioritized detail rows, while portfolio metrics include all eligible records.
+
+See [release review and defect register](RELEASE_ASSURANCE.md) for multidisciplinary ownership, resolved bugs and outstanding product controls.
 
 ### Change assurance and operational intelligence
 
@@ -112,6 +134,7 @@ Explicitly opt in in the advisers view before sharing the generated findings wit
 | Interface | Original HTML/CSS/JavaScript, responsive stylesheet |
 | API | Python loopback HTTP JSON endpoints |
 | Rules | Deterministic validation, state transitions, graph traversal and findings |
+| Specialist review | Read-only operations and governance reports, evidence IDs and structured findings |
 | Storage | Single local SQLite database; operational audit history |
 | AI | Optional local model explanation with explicit opt-in, no model tools |
 | Development | Python unittest, Node syntax check, optional real Chromium smoke test |
@@ -126,7 +149,8 @@ The browser does not load a CDN, remote UI libraries or model weights. Data is s
 | Linked scope and calendar checks | Inventory discovery, reconciliation, integrations, versioned API |
 | Rule-based advisers | Evaluated retrieval, permission-aware tools, approval queue, MCP |
 | Local SQLite demonstration | Multi-user identity, RBAC, SSO, tenant isolation, hardened deployment |
-| Due date flags and counts | Measured operational KPIs, analytics and validated risk models |
+| Due-date cohort measurement, incident correlation and RCA evidence | Contractual business-hour SLAs, calibrated analytics and validated risk models |
+| Advisory delivery and asset/CI checks | Enforced role-specific release gates, inventory reconciliation and verified impact |
 
 The [2027 roadmap](ROADMAP.md) defines acceptance criteria and proposed business-value metrics. We welcome specific use cases and reproducible issues instead of promising unmeasured savings.
 
@@ -134,7 +158,7 @@ The [2027 roadmap](ROADMAP.md) defines acceptance criteria and proposed business
 
 ```bash
 python -m unittest -v
-python -m py_compile app.py engine.py test_studio.py browser_smoke.py
+python -m py_compile app.py engine.py ops.py governance.py test_studio.py test_ops.py test_governance.py test_quality.py test_review_api.py browser_smoke.py
 node --check web/app.js
 ```
 

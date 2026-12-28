@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2 — 2026-12-28
+
+- Added record-scoped operations review: illustrative priority matrix, incident and problem evidence, explicit versus suggested correlation, and elapsed due-date cohort reporting.
+- Added governance review: change classification/context, dependency cycles and incomplete prerequisites, release/deployment/project checks, duplicate asset tags and CI/service impact paths.
+- Integrated Review center with source navigation, filtering, evidence details and structured JSON export; compact overview and priority/module record filters.
+- Fixed concurrent precondition/write races, partial demo seeding, ambiguous request headers and duplicate JSON keys, malformed routes, noisy client disconnect handling, and unbounded model request input.
+- Added optional structured incident/problem evidence fields; existing record schema remains compatible. All adviser findings remain read-only.
+- 137 local regression tests passed, plus expanded real-browser smoke-test workflow. See TEST_REPORT.md for current validation and remaining limits.
+
 ## 0.1.1 — 2026-12-28
 
 - Clear project positioning, quick-start walkthrough, documented capability boundaries and original visual identity with architecture and assurance diagrams.

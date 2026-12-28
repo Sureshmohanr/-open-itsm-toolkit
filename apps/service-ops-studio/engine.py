@@ -4,11 +4,12 @@ import sqlite3
 import re
 from datetime import datetime, timezone, timedelta
 from collections import Counter, deque
+from contextlib import contextmanager
 
 MODULES = {
- "incident": ("Incident", "Symptoms|Workaround|Resolution"),
+ "incident": ("Incident", "Symptoms|Workaround|Resolution|Impact level|Urgency level|Impact evidence|Restoration validation"),
  "request": ("Service request", "Catalog item|Fulfillment plan|Acceptance"),
- "problem": ("Problem", "Root cause|Known error|Permanent fix"),
+ "problem": ("Problem", "Root cause|Known error|Permanent fix|RCA evidence|Corrective action owner|Effectiveness validation"),
  "change": ("Change", "Business justification|Test evidence|Implementation plan|Rollback plan|Validation plan|Recovery deadline|Review reference"),
  "release": ("Release", "Release scope|Dependency plan|Acceptance"),
  "deployment": ("Deployment", "Deployment plan|Rollback plan|Validation plan"),
@@ -90,6 +91,32 @@ def connect(path):
     db=sqlite3.connect(path,timeout=5)
     init(db)
     return db
+@contextmanager
+def write_transaction(db):
+    """Reserve the SQLite writer lock before reading workflow preconditions.
+
+    Nested writes (including demo seeding) use a savepoint so their records and
+    audit entries remain atomic without committing the surrounding transaction.
+    """
+    nested=db.in_transaction
+    if nested:
+        db.execute("SAVEPOINT studio_write")
+    else:
+        db.execute("BEGIN IMMEDIATE")
+    try:
+        yield
+        if nested:
+            db.execute("RELEASE SAVEPOINT studio_write")
+        else:
+            db.commit()
+    except BaseException:
+        if nested:
+            db.execute("ROLLBACK TO SAVEPOINT studio_write")
+            db.execute("RELEASE SAVEPOINT studio_write")
+        else:
+            db.rollback()
+        raise
+
 def obj(r):
     out=dict(r); out["fields"]=json.loads(out["fields"]); return out
 def get(db,i):
@@ -118,7 +145,7 @@ def save(db,data,i=None):
     if i is not None: record_id(i)
     d=normal(data); t=iso(now())
     vals=[d[k] for k in ("kind","title","description","owner","priority")]+[json.dumps(d["fields"],ensure_ascii=False),d["due"],d["start"],d["end"]]
-    with db:
+    with write_transaction(db):
         if i is None:
             cur=db.execute("INSERT INTO records(kind,title,description,owner,priority,fields,due,start,end,status,version,created,updated) VALUES(?,?,?,?,?,?,?,?,?,'open',1,?,?)",[*vals,t,t]); i=cur.lastrowid; log(db,i,"create","Record created")
         else:
@@ -129,7 +156,7 @@ def save(db,data,i=None):
             cur=db.execute("UPDATE records SET kind=?,title=?,description=?,owner=?,priority=?,fields=?,due=?,start=?,end=?,version=version+1,updated=? WHERE id=? AND version=?",[*vals,t,i,old["version"]])
             if cur.rowcount!=1: raise ValueError("Stale version; refresh")
             log(db,i,"edit","Record content revised")
-    return get(db,i)
+        return get(db,i)
 def links(db):
     return [dict(r) for r in db.execute("SELECT * FROM links ORDER BY source,target,relation")]
 def _validate_link(db,s,t,relation):
@@ -144,13 +171,13 @@ def _touch_links(db,s,t,action,relation):
     log(db,s,action,f"{relation} #{t}")
     log(db,t,action,f"Incoming {relation} from #{s}")
 def link(db,s,t,relation):
-    with db:
+    with write_transaction(db):
         _validate_link(db,s,t,relation)
         try: db.execute("INSERT INTO links VALUES(?,?,?)",(s,t,relation))
         except sqlite3.IntegrityError as e: raise ValueError("Duplicate link") from e
         _touch_links(db,s,t,"link",relation)
 def unlink(db,s,t,relation):
-    with db:
+    with write_transaction(db):
         _validate_link(db,s,t,relation)
         cur=db.execute("DELETE FROM links WHERE source=? AND target=? AND relation=?",(s,t,relation))
         if not cur.rowcount: raise ValueError("Link not found")
@@ -215,7 +242,7 @@ def change_report(db,i):
     return {"record":i,"coverage":round(100*filled/total),"missing":missing,"conflicts":conflicts,"affected":sorted(targets),"freeze_conflicts":freezes,"attention_score":sum(factors.values()),"attention_factors":factors,"ready":not missing and not conflicts and not freezes,"note":"Completeness only; evidence content and approval authority require human review."}
 def transition(db,i,target,version,note):
     note=string(note,1000,True)
-    with db:
+    with write_transaction(db):
         r=get(db,i)
         if type(version) is not int or version!=r["version"]: raise ValueError("Stale version; refresh")
         if target not in NEXT[r["status"]]: raise ValueError("Transition not allowed")
@@ -224,7 +251,7 @@ def transition(db,i,target,version,note):
         cur=db.execute("UPDATE records SET status=?,version=version+1,updated=? WHERE id=? AND version=?",(target,iso(now()),i,version))
         if cur.rowcount!=1: raise ValueError("Stale version; refresh")
         log(db,i,"transition",f"{r['status']} -> {target}: {note}")
-    return get(db,i)
+        return get(db,i)
 def dashboard(db):
     items=list_records(db); active=[r for r in items if r["status"] not in TERMINAL]
     overdue=[r["id"] for r in active if r["due"] and date(r["due"])<now()]
@@ -270,13 +297,19 @@ def assistant(db,agent,query="",record=None):
                     result.append(f"Repeated exact incident title ({n}): {t}; sources: {group}")
     return {"agent":AGENTS[agent],"mode":"deterministic, read-only","findings":result or ["No matching records; do not infer missing facts."],"sources":sorted(cited),"notice":"Advisory only. No actions or approvals performed."}
 def seed(db):
-    if db.execute("SELECT 1 FROM settings WHERE key='seeded'").fetchone(): return
+    # Checking the marker and inserting examples under one writer transaction
+    # prevents partial or duplicate data if seeding fails or two starts overlap.
+    with write_transaction(db):
+        if db.execute("SELECT 1 FROM settings WHERE key='seeded'").fetchone(): return
+        _seed_records(db)
+        db.execute("INSERT INTO settings VALUES('seeded','yes')")
+def _seed_records(db):
     def create(kind,title,priority="P3",fields=None,**kwargs):
         return save(db,{"kind":kind,"title":title,"priority":priority,"owner":"Demo Operations","description":"Fictional training example; no real customer data.","fields":fields or {},**kwargs})["id"]
     ci=create("ci","Example payment simulator",fields={"CI class":"Application","Criticality":"High","Environment":"Sandbox"})
     svc=create("service","Example customer portal",fields={"Service offering":"Sandbox web portal","Service owner":"Demo","Service target":"99% demo target"})
     link(db,svc,ci,"depends_on")
-    incident=create("incident","Demo portal timeout","P1",due=iso(now()-timedelta(hours=2)),fields={"Symptoms":"Synthetic request latency"})
+    incident=create("incident","Demo portal timeout","P1",due=iso(now()-timedelta(hours=2)),fields={"Symptoms":"Synthetic request latency","Impact level":"high","Urgency level":"high"})
     link(db,incident,ci,"related_to")
     start=now()+timedelta(days=2); end=start+timedelta(hours=2)
     ch=create("change","Upgrade demo simulator","P2",start=iso(start),end=iso(end),fields={"Business justification":"Test a fictional version upgrade"})
@@ -284,7 +317,8 @@ def seed(db):
     conflict=create("change","Concurrent simulator maintenance",start=iso(start+timedelta(minutes=30)),end=iso(end+timedelta(hours=1)))
     link(db,conflict,ci,"affects")
     create("knowledge","Troubleshoot demo timeout",fields={"Audience":"Training users","Article":"Check synthetic health endpoint and review mock logs."})
-    create("problem","Investigate recurring portal timeouts",fields={"Known error":"Demo timeout pattern"})
+    problem=create("problem","Investigate recurring portal timeouts",fields={"Known error":"Demo timeout pattern"})
+    link(db,problem,incident,"related_to")
+    link(db,problem,ci,"related_to")
     for k,(label,_) in MODULES.items():
         if k not in {"ci","service","incident","change","knowledge","problem"}: create(k,f"Example {label.lower()}")
-    with db: db.execute("INSERT INTO settings VALUES('seeded','yes')")

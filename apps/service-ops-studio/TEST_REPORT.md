@@ -1,21 +1,24 @@
-# Validation report — v0.1.1 · 28 December 2026
+# Validation report · v0.1.2 · 28 December 2026
 
-## Local pre-publication checks
+## Local integrated regression tests
 
-56 Python unittest cases pass (37 prior tests, 19 additional regression cases). See TEST_RESULTS.txt. Python compile and Node JavaScript syntax checks pass.
+137 Python tests passed after integrating all specialist modules:
 
-New cases include malformed IDs, dates and Unicode, link removal/version invalidation, approved freeze link restrictions, invalid recovery dates, actual affected scope, scoped freezes, re-evaluation before implementation, closed-window exclusion, adviser scope and evidence citations, malformed JSON, and link/unlink HTTP behavior.
+| Suite | Tests | Focus |
+| --- | ---: | --- |
+| Existing engine/API | 56 | Records, change controls, dates, links, adviser and HTTP behavior |
+| Operations specialist | 30 | Matrix, incident and problem evidence, correlation, due-date cohort including reopened records, read-only scope |
+| Governance specialist | 24 | Change class/context, delivery and project evidence, prerequisites, graph cycles, duplicate asset IDs and source citations |
+| Independent QA/security | 15 | SQLite concurrency/rollback, seed atomicity, framing/JSON/member validation, malformed GET and bounded local model calls |
+| Integration API | 12 | Real HTTP routes, metadata, scoped reports, evidence, invalid routes, origin, rollback and continued writes |
+| **Total** | **137** | All passed locally |
 
-The server is still loopback-only, a single-user prototype. These are not a complete penetration test, calibrated risk model, accessibility certification or production readiness assessment.
+Python compilation and Node syntax checks pass. Exact test output in TEST_RESULTS.txt. No real operational data.
 
-## Browser acceptance
+## Browser acceptance and visuals
 
-A real Playwright Chromium smoke script is supplied as browser_smoke.py. It covers actual desktop and mobile UI interaction, XSS-like input displayed as text, create/edit, transition, link/unlink, filtered export, calendar, readiness, adviser and audit. The local environment lacked Chromium; the attempted browser download was blocked by HTTP 403. Local real-browser execution was therefore unavailable. The GitHub-hosted Chromium test on the validation branch completed successfully before promotion; the job log explicitly confirms desktop/mobile workflow, XSS text rendering, edit, transition, link/unlink, filter/export, calendar, readiness, adviser and audit. The original application screenshot in docs/images/studio-overview.jpg was captured from the second passing validation run.
+The Playwright Chromium test is expanded to exercise existing workflows plus the real specialist review API and UI: all-record and selected-record review, export, filtering, evidence expansion, source navigation, structured incident fields, and desktop/mobile viewport overflow. Local Chromium executable is unavailable; hosted GitHub Actions validation is used before promoting main. The validation run result is recorded alongside the final release.
 
-- [First validation run (unit/API and Chromium)](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/runs/52243936194)
-- [Second validation run (actual synthetic-data screenshot captured)](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/runs/52244201850)
-- Targeted static checks on runtime code: no dynamic execution or browser HTML-insertion primitives detected; README relative links and image integrity verified. Not a full SAST or penetration test.
+## Limits
 
-## Remaining validation
-
-Live inference with a trusted installed model (mock adapter checked), Windows/macOS independent real-world UAT, high-volume and crash recovery, accessibility review, independent security testing and multi-user identity/authorization remain unverified or out of scope. Do not use real data or deploy this prototype to a shared/public interface.
+No independent penetration test, full SAST, real device/OS matrix, live local-model inference, enterprise authentication, accessibility certification, high-volume/load testing or production-readiness certification. Read-only rules check declared data rather than verify artifacts or authorize activity. Portfolio due-date measurement is not a contractual SLA. No promise of all bugs eliminated.

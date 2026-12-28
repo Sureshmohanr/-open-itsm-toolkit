@@ -15,7 +15,7 @@ jobs:
         working-directory: apps/service-ops-studio
         run: |
           python -m unittest -v
-          python -m py_compile app.py engine.py test_studio.py browser_smoke.py
+          python -m py_compile app.py engine.py ops.py governance.py test_studio.py test_quality.py test_ops.py test_governance.py test_review_api.py browser_smoke.py
           node --check web/app.js
   browser:
     runs-on: ubuntu-latest
@@ -31,4 +31,17 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Real Chromium desktop and mobile smoke
         working-directory: apps/service-ops-studio
+        env:
+          STUDIO_SCREENSHOT_DIR: ${{ runner.temp }}/studio-captures
         run: python browser_smoke.py
+      - name: Export synthetic screenshots from validation
+        run: |
+          python - <<'PY'
+          import os, pathlib, base64, textwrap
+          directory=pathlib.Path(os.environ["RUNNER_TEMP"])/"studio-captures"
+          for path in sorted(directory.glob("*.jpg")):
+              raw=path.read_bytes()
+              for i,part in enumerate(textwrap.wrap(base64.b64encode(raw).decode(),800)):
+                  print(f"STUDIO_IMAGE_{path.stem}_{i:04d}:{part}")
+              print(f"STUDIO_IMAGE_END_{path.stem}:{len(raw)}")
+          PY
