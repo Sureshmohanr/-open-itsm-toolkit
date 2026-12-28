@@ -32,6 +32,12 @@ Open http://127.0.0.1:8765 on the same computer. Python 3.10+; no API key, cloud
 
 *Actual application screenshot using synthetic demo records.*
 
+### New in v0.2.0: cited chatbot and protected workflows
+
+![Actual cited local chatbot screen](apps/service-ops-studio/docs/images/studio-chatbot-v020.jpg)
+
+[Agent workspace and service portal screenshots](apps/service-ops-studio/README.md#actual-screenshots-from-the-verified-chromium-run) · [Protected local deployment](apps/service-ops-studio/docs/DEPLOYMENT.md) · [API and role boundaries](apps/service-ops-studio/docs/API.md)
+
 [Explore Studio's architecture, features and walkthrough](apps/service-ops-studio/README.md) · [Specialist review center](apps/service-ops-studio/README.md#specialist-review-center) · [Roadmap](apps/service-ops-studio/ROADMAP.md) · [Validation](apps/service-ops-studio/TEST_REPORT.md)
 
 ## Python metric utilities

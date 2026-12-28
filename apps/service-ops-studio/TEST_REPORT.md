@@ -16,7 +16,17 @@
 | Intelligence HTTP API | 9 |
 | **Total** | **244** |
 
-Hosted checks expand this with the root toolkit tests, real Chromium desktop/mobile smoke, and a Linux container build/smoke. The candidate must pass before main promotion. Browser runtime and Docker daemon were not available locally, so hosted results are required for those claims.
+## Hosted validation
+
+The [first hosted candidate run](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/runs/52271745669) passed all three jobs. Inspection showed the portal screenshot could be captured before the asynchronous request confirmation, so the browser test was strengthened to wait for the actual submitted receipt and the requester's own record; the requester-only screen also hides the staff record-create control.
+
+The [corrected candidate run](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/runs/52272106520) passed all three jobs:
+
+- 244 Studio unit/API tests and 7 root toolkit tests (**251 total**).
+- Real Chromium baseline and protected UI tests: login/logout, citations, advisory plan, workflow designer, CMDB preview/commit, SLA calendar, manifest registry, confirmed requester receipt, viewer restriction, mobile overflow and zero external UI requests.
+- Docker Linux build and anonymous synthetic smoke under host networking, confirmed non-root UID 10001. Protected container bootstrap was not tested; protected mode was separately exercised in host Python/Chromium. Docker Desktop was not tested.
+
+Three actual screenshot images were visually checked and embedded in README. The final workflow removes temporary synthetic screenshot logging. Local runtime lacks a working Chromium executable and Docker daemon; the hosted tests are the evidence for these capabilities.
 
 ## Limits
 

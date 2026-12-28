@@ -7,7 +7,7 @@
 - Cited local chatbot, six fixed advisory agent plans, published service catalogue and confirmed request submission.
 - Fixed-offset working-time service-level policy, warning/breach candidates and explainable operational risk signals.
 - Declarative integration manifests, REST documentation and non-root container packaging.
-- Independent specialist regression and actual HTTP/browser acceptance; see TEST_REPORT.md.
+- 244 Studio regression tests and 7 toolkit tests passed; real Chromium desktop/mobile and Linux non-root Docker smoke passed. Three verified synthetic screenshots added. See TEST_REPORT.md.
 
 
 ## 0.1.2 — 2026-12-28

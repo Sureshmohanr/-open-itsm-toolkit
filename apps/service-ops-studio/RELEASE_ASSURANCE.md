@@ -1,6 +1,6 @@
 # Multidisciplinary release assurance
 
-## v0.2.0 candidate
+## v0.2.0 release
 
 Three independent specialist workstreams: governance/CMDB/change delivery; service operations/knowledge/agents; QA/authentication/security. Integration owns UI, HTTP, SLA calendar, packaging and release gates.
 
@@ -12,8 +12,10 @@ Three independent specialist workstreams: governance/CMDB/change delivery; servi
 | Portal submission receipt vanished on refresh | Persistent status message after refresh. |
 | UI quorum and plugin example diverged from validation schema | Match quorum range and allowlisted capability. |
 | Unauthenticated read could bypass private workspace if reopened as demo | Persist protected DB marker and refuse downgrade. |
+| Resolved CAB-gated records lacked a direct review reopening path | Allow transition to review so fresh CAB is possible. |
+| Browser capture could precede confirmed submission | Explicitly wait for receipt and own record; hide requester staff-create control. |
 
-Publication gate: local tests, independent HTTP/role tests, hosted Chromium and container smoke, visual inspection and exact commit verification. No claim of all bugs eliminated or enterprise readiness.
+Publication gate evidence: 244 local tests; 251 hosted unit/API checks, Chromium and Linux container smoke passed in [corrected candidate](https://github.com/Sureshmohanr/-open-itsm-toolkit/actions/runs/52272106520). Actual demo images inspected. No claim of all bugs eliminated or enterprise readiness.
 
 ## Historical v0.1.2 assurance
 

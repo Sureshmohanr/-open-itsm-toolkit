@@ -24,6 +24,22 @@ ServiceOps Studio is an independent, MIT-licensed, local-first IT service operat
 - **Service levels and risk:** working-hour calendar, declared targets, escalation candidates, transparent exposure scores and trend counts; not predictive AI or contractual SLA measurement.
 - **Integration and packaging:** local REST API, declarative manifest registry without execution, Dockerfile for Linux host-network deployment.
 
+### Actual screenshots from the verified Chromium run
+
+**Cited ITSM chatbot** — exact knowledge record and excerpt with source navigation.
+
+![Chatbot retrieving a fictional troubleshooting article with evidence citation](docs/images/studio-chatbot-v020.jpg)
+
+**Human-controlled agent workspace** — fixed specialist steps, record-backed findings, no autonomous action.
+
+![Agent workspace showing the incident response plan and cited source records](docs/images/studio-agent-workspace-v020.jpg)
+
+**Self-service portal** — requester sees a published offering and their own submitted request.
+
+![Requester portal with confirmed synthetic service request and status](docs/images/studio-service-portal-v020.jpg)
+
+All three images are actual 1440 × 900 screenshots of the synthetic test workspace, not mockups.
+
 See [API and role boundaries](docs/API.md), [local deployment](docs/DEPLOYMENT.md), [security](SECURITY.md) and [release assurance](RELEASE_ASSURANCE.md). This remains an experimental local-first project, not a full enterprise ITSM replacement.
 
 ## See the workspace
